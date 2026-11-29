@@ -31,6 +31,9 @@
         </div>
     </div> 
     <div id="list-content-crud">
+        @if (cargado() && encabezados().length === 0) {
+            <p class="sin-datos">No se encontraron permisos</p>
+        }
         <div class="lista">
             @for (item of encabezados(); track item.grupo) {
                 <app-section-item-crud>

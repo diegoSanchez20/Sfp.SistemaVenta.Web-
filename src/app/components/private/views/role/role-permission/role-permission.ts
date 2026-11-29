@@ -35,11 +35,13 @@ export class RolePermission {
   private readonly route = inject(ActivatedRoute);
   protected readonly cargado = signal(false);
   protected readonly permissions = signal<RolePermissionAssignListItemReponse[]>([]);
-  rol_id = signal(0);
-  rol_name = signal('');
+  protected readonly rol_id = signal(0);
+  protected readonly rol_name = signal('');
+  protected readonly textoBusqueda = signal('');
   protected readonly formSearch = this.fb.nonNullable.group({
     name: [''],
   });
+
 
   ngOnInit(): void {
     this.rol_id.set(Number(this.route.snapshot.paramMap.get('id')));
@@ -47,38 +49,66 @@ export class RolePermission {
     this.onInit.loadData();
   }
 
-  // Un permiso por grupo (el que tiene menú) para pintar una tarjeta por grupo, sin repetirla
+  // Un permiso por grupo (el que tiene menú) para pintar una tarjeta por grupo, sin repetirla.
+  // Solo aparecen los grupos que tienen algún permiso que coincide con la búsqueda
   protected readonly encabezados = computed(() => {
+    const gruposConCoincidencia = new Set(this.permissionsFiltrados().map((item) => item.grupo));
     const porGrupo = new Map<number, RolePermissionAssignListItemReponse>();
 
     for (const item of this.permissions()) {
-      if (item.menu_id != null && !porGrupo.has(item.grupo)) {
+      if (item.menu_id != null && gruposConCoincidencia.has(item.grupo) && !porGrupo.has(item.grupo)) {
         porGrupo.set(item.grupo, item);
       }
     }
-    console.log(porGrupo);
     return [...porGrupo.values()];
   });
 
-  // Permisos de un grupo (incluye al del encabezado)
+  // Permisos visibles de un grupo (los que coinciden con la búsqueda)
   protected opcionesDelGrupo(grupo: number): RolePermissionAssignListItemReponse[] {
+    return this.permissionsFiltrados().filter((item) => item.grupo === grupo);
+  }
+
+  // Todos los permisos de un grupo, estén o no visibles por la búsqueda
+  private permisosDelGrupo(grupo: number): RolePermissionAssignListItemReponse[] {
     return this.permissions().filter((item) => item.grupo === grupo);
   }
 
   // true si todos los permisos del grupo están asignados
   protected todosSeleccionados(grupo: number): boolean {
-    const opciones = this.opcionesDelGrupo(grupo);
+    const opciones = this.permisosDelGrupo(grupo);
 
     return opciones.length > 0 && opciones.every((item) => item.assigned);
   }
 
-  // Texto "seleccionados/total" de un grupo, ej. "3/5"
+  // Texto "seleccionados/total" de un grupo, ej. "3/5" (cuenta todo el grupo, no solo lo filtrado)
   protected totalOpcionesSeleccionadas(grupo: number): string {
-    const opciones = this.opcionesDelGrupo(grupo);
+    const opciones = this.permisosDelGrupo(grupo);
     const seleccionados = opciones.filter((item) => item.assigned).length;
 
     return `${seleccionados}/${opciones.length}`;
   }
+
+  // Pasa a minúsculas y quita las tildes: "Menú" y "menu" coinciden
+  private normalizar(valor: string): string {
+    return valor
+      .normalize('NFD')
+      .replace(/[̀-ͯ]/g, '')
+      .toLowerCase()
+      .trim();
+  }
+
+  // Permisos que coinciden con la búsqueda, por nombre o código
+  protected readonly permissionsFiltrados = computed(() => {
+    const texto = this.normalizar(this.textoBusqueda());
+
+    if (!texto) {
+      return this.permissions();
+    }
+
+    return this.permissions().filter((item) =>
+      this.normalizar(`${item.name} ${item.slug}`).includes(texto)
+    );
+  });
 
   onInit = {
     getRol:async() => {
@@ -93,7 +123,8 @@ export class RolePermission {
 
         let params: RolePermissionAsignarListarRequest = {
           role_id: this.rol_id(),
-          search: this.formSearch.getRawValue().name.trim()
+          // La búsqueda se hace sobre la lista ya cargada (permissionsFiltrados), no en la API
+          search: ''
         }
         const response = await this.service.getAllPermissionActive(params);
 
@@ -107,11 +138,12 @@ export class RolePermission {
   }
 
   onClick = {
-    buscar: async () => {
-
+    buscar: () => {
+      this.textoBusqueda.set(this.formSearch.getRawValue().name);
     },
-    cancelarBusqueda: async () => {
-
+    cancelarBusqueda: () => {
+      this.formSearch.reset();
+      this.textoBusqueda.set('');
     },
     // Si todo el grupo está marcado lo quita todo; en cualquier otro caso lo marca todo
     marcarQuitarTodos: (grupo: number) => {
