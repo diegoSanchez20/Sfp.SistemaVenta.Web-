@@ -56,6 +56,15 @@ describe('GeneralButton', () => {
     expect(boton().type).toBe('submit');
   });
 
+  it('con color "black" el botón es negro y no gris', () => {
+    fixture.componentRef.setInput('color', 'black');
+    fixture.detectChanges();
+
+    expect(boton().classList).toContain('negro');
+    expect(boton().classList).not.toContain('gris');
+    expect(getComputedStyle(boton()).getPropertyValue('--mat-fab-small-container-color').trim()).toBe('#000');
+  });
+
   it('con color "secondary" (o sin color) el botón es gris; con primary no', () => {
     expect(boton().classList).not.toContain('gris');
 

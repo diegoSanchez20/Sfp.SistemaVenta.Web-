@@ -18,6 +18,12 @@
         </div>
         <div class="search-actions">
             <app-general-button
+                icon="fa fa-save"
+                tooltip="Guardar"
+                color="black"
+                (clicked)="onClick.guardar()"
+            />
+            <app-general-button
                 icon="fa fa-search"
                 tooltip="Buscar"
                 (clicked)="onClick.buscar()"
@@ -25,7 +31,7 @@
             <app-general-button
                 icon="fa-solid fa-xmark"
                 tooltip="Cancelar"
-                [color]="undefined"
+                color="secondary"
                 (clicked)="onClick.cancelarBusqueda()"
             />
         </div>

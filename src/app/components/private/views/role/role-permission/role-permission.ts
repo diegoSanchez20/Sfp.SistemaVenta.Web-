@@ -158,6 +158,9 @@ export class RolePermission {
       this.permissions.update((lista) =>
         lista.map((item) => (item.id === id ? { ...item, assigned } : item))
       );
+    },
+    guardar:() => {
+      console.log(this.permissions())
     }
   }
 

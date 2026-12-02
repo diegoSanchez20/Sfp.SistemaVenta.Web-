@@ -2,8 +2,16 @@
   display: inline-block;
 }
 
+// Material agrega al botón la clase "mat-" + el valor de color (color="black" -> .mat-black)
+
 // Botón secundario: fondo gris con el icono oscuro
-.gris {
+.mat-secondary {
   --mat-fab-small-container-color: #e0e0e0;
   --mat-fab-small-foreground-color: rgba(0, 0, 0, 0.87);
+}
+
+// Botón negro: fondo negro con el icono blanco
+.mat-black {
+  --mat-fab-small-container-color: #000;
+  --mat-fab-small-foreground-color: #fff;
 }
