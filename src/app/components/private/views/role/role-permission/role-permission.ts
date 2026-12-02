@@ -13,6 +13,7 @@ import { RolePermissionAssignListItemReponse } from '../../../../../models/respo
 import { SectionItemCrud } from '../../../../../shared/section-item-crud/section-item-crud';
 import { GeneralSwitch } from '../../../../../shared/general-switch/general-switch';
 import { AppGeneralFailledButton } from '../../../../../shared/app-general-failled-button/app-general-failled-button';
+import Swal from 'sweetalert2';
 
 @Component({
   selector: 'app-role-permission',
@@ -159,8 +160,31 @@ export class RolePermission {
         lista.map((item) => (item.id === id ? { ...item, assigned } : item))
       );
     },
-    guardar:() => {
-      console.log(this.permissions())
+    guardar:async() => {
+
+      const params: RolePermissionAssignRequest = {
+        permissions: this.permissions()
+          .filter((item) => item.assigned)
+          .map((item) => ({
+            permission_id: item.id,
+            status: item.assigned
+          }))
+      }
+
+      if(params.permissions.length == 0){
+        Swal.fire({ icon: 'error', title: 'Error', text: 'No se han seleccionado permisos para asignar.' });
+        return;
+      }
+
+      const response = await this.service.assignRolePermission(params, this.rol_id());
+
+      if(response.status == 200){
+        Swal.fire({
+          icon:'success',
+          html: `Se asignaron los permisos correctamente al rol <strong>${ this.rol_name() }</strong>`,
+        })
+      }
+
     }
   }
 

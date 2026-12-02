@@ -43,7 +43,7 @@ export class RoleService {
   }
 
   public assignRolePermission(params:RolePermissionAssignRequest,role_id:number):Observable<HttpResponse<RolePermissionAssignResponse>>{
-    return this.http.put<RolePermissionAssignResponse>(`${this.url}/roles/${role_id}/permissions`, params ,{ observe: 'response'});
+    return this.http.put<RolePermissionAssignResponse>(`${this.url}/${role_id}/permissions`, params ,{ observe: 'response'});
   }
 
 }
