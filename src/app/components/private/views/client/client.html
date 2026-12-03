@@ -5,15 +5,15 @@
     <div id="description-content-crud">
         Aquí encontrará todos los clientes agregados
     </div>
+    <div id="button-content-crud">
+        <app-general-button
+            icon="fa fa-search"
+            text="Ir Agregar"
+            color="black"
+            (clicked)="onClick.irAgregar()"
+        />
+    </div>
     <div id="search-content-crud">
-        <div class="flex justify-content-end">
-            <app-general-button
-                icon="fa fa-search"
-                text="Ir Agregar"
-                color="black"
-                (clicked)="onClick.buscar()"
-            />
-        </div>
         <div class="grid">
             <app-general-input
                 class="mt-3 col-12"
@@ -61,6 +61,12 @@
                             </div>
                         </div>
                         <div id="action-item">
+                            <app-general-button
+                                icon="fa-solid fa-pen-to-square"
+                                tooltip="Editar"
+                                color="secondary"
+                                (clicked)="onClick.irEditar(item.id!)"
+                            />
                             @if(item.status){
                                 <app-general-button
                                     icon="fa-solid fa-trash"

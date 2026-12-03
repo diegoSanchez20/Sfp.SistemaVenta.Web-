@@ -14,6 +14,16 @@ export const PRIVATE_ROUTES: Routes = [
         title: 'Clientes',
       },
       {
+        path: 'client-create',
+        loadComponent: () => import('./components/private/views/client/client-create-edit/client-create-edit').then((m) => m.ClientCreateEdit),
+        title: 'Crear Cliente',
+      },
+      {
+        path: 'client-edit/:id',
+        loadComponent: () => import('./components/private/views/client/client-create-edit/client-create-edit').then((m) => m.ClientCreateEdit),
+        title: 'Editar Cliente',
+      },
+      {
         path: 'person',
         loadComponent: () => import('./components/private/views/person/person').then((m) => m.Person),
         title: 'Personas',

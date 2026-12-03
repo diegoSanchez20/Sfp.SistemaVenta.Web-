@@ -16,6 +16,7 @@ import Swal from 'sweetalert2';
 import { BadgeStatus } from '../../../../shared/badge-status/badge-status';
 import { SectionItemCrud } from '../../../../shared/section-item-crud/section-item-crud';
 import { MatIconModule } from '@angular/material/icon';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-client',
@@ -36,6 +37,7 @@ export class Client {
   private readonly fb = inject(FormBuilder);
   private readonly clientService = inject(ClientService);
   private readonly documentTypesService = inject(DocumentTypesService);
+  private readonly router = inject(Router);
 
   private readonly pageSize = 15;
   private listaRequest: ListRequest = { per_page: this.pageSize, page: 1, search: '' };
@@ -130,6 +132,12 @@ export class Client {
         this.loadData();
       }
     },
+    irAgregar:() => {
+      this.router.navigate(['/private/client-create']);
+    },
+    irEditar:(id: number) => {
+      this.router.navigate(['/private/client-edit', id]);
+    }
   }
 
   private readonly service = {

@@ -1,9 +1,17 @@
-<div class="title-crud">
-  <ng-content select="#title-form-crud"></ng-content>
+<div class="flex justify-content-between">
+  <div>
+    <div class="title-crud">
+      <ng-content select="#title-form-crud"></ng-content>
+    </div>
+    <div class="description">
+      <ng-content select="#description-form-crud"></ng-content>
+    </div>
+  </div>
+  <div>
+    <ng-content select="#button-form-crud"></ng-content>
+  </div>
 </div>
-<div class="description">
-  <ng-content select="#description-form-crud"></ng-content>
-</div>
+
 
 <mat-card class="card">
   <mat-card-content>
