@@ -6,9 +6,17 @@
         Aquí encontrará todos los clientes agregados
     </div>
     <div id="search-content-crud">
+        <div class="flex justify-content-end">
+            <app-general-button
+                icon="fa fa-search"
+                text="Ir Agregar"
+                color="black"
+                (clicked)="onClick.buscar()"
+            />
+        </div>
         <div class="grid">
             <app-general-input
-                class="col-12"
+                class="mt-3 col-12"
                 [fGroup]="formSearch"
                 controlName="name"
                 label="Nombre"

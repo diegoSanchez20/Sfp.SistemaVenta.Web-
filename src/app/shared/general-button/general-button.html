@@ -1,15 +1,33 @@
-<button
-  mat-mini-fab
-  [color]="color()"
-  [type]="type()"
-  [title]="tooltip()"
-  [attr.aria-label]="tooltip()"
-  [disabled]="disabled()"
-  (click)="clicked.emit()"
->
-  @if (esFontAwesome()) {
-    <i [class]="icon()" aria-hidden="true"></i>
-  } @else {
-    <mat-icon>{{ icon() }}</mat-icon>
-  }
-</button>
+
+
+@if(text() !== '') {
+  <button 
+    matFab 
+    extended
+    [color]="color()"
+    [type]="type()"
+    [title]="tooltip()"
+    [attr.aria-label]="tooltip()"
+    [disabled]="disabled()"
+    (click)="clicked.emit()"
+  >
+    {{ text() }}
+  </button>
+}@else{
+  <button
+    mat-mini-fab
+    [color]="color()"
+    [type]="type()"
+    [title]="tooltip()"
+    [attr.aria-label]="tooltip()"
+    [disabled]="disabled()"
+    (click)="clicked.emit()"
+  >
+    @if (esFontAwesome()) {
+      <i [class]="icon()" aria-hidden="true"></i>
+    } @else {
+      <mat-icon>{{ icon() }}</mat-icon>
+    }
+
+  </button>
+}

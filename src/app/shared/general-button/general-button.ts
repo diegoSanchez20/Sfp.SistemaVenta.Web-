@@ -11,6 +11,7 @@ import { MatIconModule } from '@angular/material/icon';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GeneralButton {
+  readonly text = input('');
   readonly icon = input('save');
   readonly type = input<'button' | 'submit'>('button');
   readonly tooltip = input('Guardar');
