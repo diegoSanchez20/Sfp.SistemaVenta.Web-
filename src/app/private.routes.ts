@@ -38,6 +38,26 @@ export const PRIVATE_ROUTES: Routes = [
         loadComponent: () => import('./components/private/views/role/role-permission/role-permission').then((m) => m.RolePermission),
         title: 'RolePermission',
       },
+      {
+        path: 'product',
+        loadComponent: () => import('./components/private/views/product/product').then((m) => m.Product),
+        title: 'Productos',
+      },
+      {
+        path: 'product-create',
+        loadComponent: () => import('./components/private/views/product/product-create-edit/product-create-edit').then((m) => m.ProductCreateEdit),
+        title: 'Crear Producto',
+      },
+      {
+        path: 'product-edit/:id',
+        loadComponent: () => import('./components/private/views/product/product-create-edit/product-create-edit').then((m) => m.ProductCreateEdit),
+        title: 'Editar Producto',
+      },
+      {
+        path: 'unit',
+        loadComponent: () => import('./components/private/views/unit/unit').then((m) => m.Unit),
+        title: 'Unidad',
+      },
       { path: '', pathMatch: 'full', redirectTo: 'client' },
     ],
   },

@@ -25,9 +25,12 @@ mat-sidenav {
   box-shadow: 6px 0 6px rgba(0, 0, 0, 0.1);
 }
 
-// Margen de todas las pantallas
+// Margen de todas las pantallas.
+// border-box: mat-sidenav-content mide 100% del alto; sin esto el padding se suma a ese alto,
+// el contenido sobresale del contenedor y el final de la pantalla queda cortado al hacer scroll
 .container {
   padding: 1.5rem;
+  box-sizing: border-box;
 }
 
 // Opciones del menú

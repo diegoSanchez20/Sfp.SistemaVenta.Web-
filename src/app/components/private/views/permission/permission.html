@@ -99,6 +99,7 @@
                             <mat-icon class="item__icono">dns</mat-icon>
                             <div>
                                 <div class="item__nombre">{{ item.name }}</div>
+                                <div class="item__description">{{ item.slug }}</div>
                                 @if (item.status) {
                                     <app-badge-status nameStatus="Habilitado" />
                                 } @else {
