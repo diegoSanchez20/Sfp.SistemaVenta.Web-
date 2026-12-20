@@ -6,5 +6,3 @@ export interface ClientUpdateStatusResponse {
 export interface ClientUpdateStatusDataResponse {
     id: number;
 }
-
-

@@ -9,6 +9,26 @@ export const PRIVATE_ROUTES: Routes = [
     canActivateChild: [hasUserGuard],
     children: [
       {
+        path: 'menu',
+        loadComponent: () => import('./components/private/views/menu/menu').then((m) => m.Menu),
+        title: 'Menú',
+      },
+      {
+        path: 'role',
+        loadComponent: () => import('./components/private/views/role/role').then((m) => m.Role),
+        title: 'Roles',
+      },
+      {
+        path: 'permission',
+        loadComponent: () => import('./components/private/views/permission/permission').then((m) => m.Permission),
+        title: 'Permisos',
+      },
+      {
+        path: 'role-permission/:id',
+        loadComponent: () => import('./components/private/views/role/role-permission/role-permission').then((m) => m.RolePermission),
+        title: 'RolePermission',
+      },
+      {
         path: 'client',
         loadComponent: () => import('./components/private/views/client/client').then((m) => m.Client),
         title: 'Clientes',
@@ -29,24 +49,14 @@ export const PRIVATE_ROUTES: Routes = [
         title: 'Personas',
       },
       {
-        path: 'menu',
-        loadComponent: () => import('./components/private/views/menu/menu').then((m) => m.Menu),
-        title: 'Menú',
+        path: 'person-create',
+        loadComponent: () => import('./components/private/views/person/person-create-edit/person-create-edit').then((m) => m.PersonCreateEdit),
+        title: 'Crear Persona',
       },
       {
-        path: 'role',
-        loadComponent: () => import('./components/private/views/role/role').then((m) => m.Role),
-        title: 'Roles',
-      },
-      {
-        path: 'permission',
-        loadComponent: () => import('./components/private/views/permission/permission').then((m) => m.Permission),
-        title: 'Permisos',
-      },
-      {
-        path: 'role-permission/:id',
-        loadComponent: () => import('./components/private/views/role/role-permission/role-permission').then((m) => m.RolePermission),
-        title: 'RolePermission',
+        path: 'person-edit/:id',
+        loadComponent: () => import('./components/private/views/person/person-create-edit/person-create-edit').then((m) => m.PersonCreateEdit),
+        title: 'Editar Persona',
       },
       {
         path: 'product',
