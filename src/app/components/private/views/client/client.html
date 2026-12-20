@@ -50,7 +50,7 @@
                         <div id="content-item">
                             <mat-icon class="item__icono">dns</mat-icon>
                             <div>
-                                <div class="item__nombre">{{ item.name + ' ' + item.lastname}}</div>
+                                <div class="item__nombre">{{ item.document_type_id == 1 ? item.name + ' ' + item.lastname : item.company_name }}</div>
                                 <div class="item__description">{{ item.abbreviation + ': '+ item.document_number }}</div>
                                 <div class="item__description">{{ item.email }}</div>
                                 @if (item.status) {

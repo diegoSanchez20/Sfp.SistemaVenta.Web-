@@ -59,7 +59,6 @@ export class Client {
   ngOnInit(): void{
     this.setDataSearch();
     void this.loadData();
-    void this.loadDocumentTypesCombo();
   }
 
   private setDataSearch(): void {
@@ -83,21 +82,10 @@ export class Client {
           pagesActual: response.body!.meta.current_page,
         }));
 
-        console.log('Clientes cargados:', response.body.data);
       }
     } finally {
       this.cargado.set(true);
     }
-  }
-
-  private async loadDocumentTypesCombo(): Promise<void> {
-  
-    const response = await this.service.getComboMenu();
-
-    if (response.status === 200 && response.body) {
-      this.documentTypesCombo.set(response.body.data);
-    }
-   
   }
 
   protected readonly onClick = {
@@ -141,7 +129,6 @@ export class Client {
   }
 
   private readonly service = {
-    getComboMenu: () => lastValueFrom(this.documentTypesService.comboMenu()),
     getAll: () => lastValueFrom(this.clientService.getAll(this.listaRequest)),
     updateStatus: (params: ClientUpdateStatusRequest) => lastValueFrom(this.clientService.updateStatus(params))
   };

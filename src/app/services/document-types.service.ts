@@ -12,7 +12,7 @@ export class DocumentTypesService {
   private url = `${environment.baseUrl}/document-types`
   private readonly http = inject(HttpClient);  
 
-  public comboMenu():Observable<HttpResponse<DocumentTypeComboResponse>>{
+  public comboDocumentTypes():Observable<HttpResponse<DocumentTypeComboResponse>>{
     return this.http.get<DocumentTypeComboResponse>(`${this.url}/combo`,{ observe: 'response'});
   }
 

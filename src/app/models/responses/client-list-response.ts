@@ -11,6 +11,8 @@ export interface ClientListItemReponse {
     email:              string;
     abbreviation:       string;
     document_number:    string;
+    document_type_id:   number;
+    company_name:       string;
     phone:              string;
     status:             boolean;
     created_at:         Date;
