@@ -161,7 +161,6 @@ export class ClientCreateEdit {
       }
     },
     guardar: async() => {
-      console.log('form', this.form);
       if(this.form.invalid){
         this.form.markAllAsTouched();
         return;

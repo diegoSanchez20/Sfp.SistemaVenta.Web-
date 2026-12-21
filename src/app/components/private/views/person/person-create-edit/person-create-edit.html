@@ -1,1 +1,75 @@
-<p>person-create-edit works!</p>
+<app-section-form-crud>
+    <div id="title-form-crud">
+        Crear o Editar Personal
+    </div>
+    <div id="description-form-crud">
+        Complete la información necesaria para crear o editar el personal
+    </div>
+    <div id="content-form-crud">
+        <div class="grid">
+            <app-general-select
+                class="col-12 sm:col-6"
+                [fGroup]="form"
+                controlName="document_type_id"
+                label="Tipo de Documento"
+                [options]="tipoDocumentosCombo()"
+                [errorMessage]="errorMessages.document_type_number"
+            />
+            <app-general-input
+                class="col-12 sm:col-6"
+                [fGroup]="form"
+                controlName="document_number"
+                label="Número de Documento"
+                placeholder="Ingrese el número de documento"
+                [errorMessage]="numeroDocumentoErrorMsg"
+                (keypress)="validarSoloNumero($event)"
+            />
+            <app-general-input
+                class="col-12 sm:col-6"
+                [fGroup]="form"
+                controlName="name"
+                label="Nombres"
+                placeholder="Ingrese los nombres"
+                [errorMessage]="errorMessages.name"
+            />
+            <app-general-input
+                class="col-12 sm:col-6"
+                [fGroup]="form"
+                controlName="lastname"
+                label="Apellidos"
+                placeholder="Ingrese los apellidos"
+                [errorMessage]="errorMessages.lastname"
+            />
+            <app-general-input
+                class="col-12 sm:col-6"
+                [fGroup]="form"
+                controlName="email"
+                label="Correo Electrónico"
+                placeholder="Ingrese el correo electrónico"
+                [errorMessage]="emailErrorMsg"
+            />
+            <app-general-input
+                class="col-12 sm:col-6"
+                [fGroup]="form"
+                controlName="phone"
+                label="Celular"
+                placeholder="Ingrese el número de celular"
+                [errorMessage]="phoneErrorMsg"
+                (keypress)="validarSoloNumero($event)"
+            />
+        </div>
+    </div>
+    <div id="action-form-crud">
+        <app-general-button
+            icon="fa-solid fa-floppy-disk"
+            tooltip="Guardar"
+            (clicked)="onClick.guardar()"
+        />
+        <app-general-button
+            icon="fa-solid fa-xmark"
+            tooltip="Cancelar"
+            color="secondary"
+            (clicked)="onClick.cancelar()"
+        />
+    </div>
+</app-section-form-crud>
