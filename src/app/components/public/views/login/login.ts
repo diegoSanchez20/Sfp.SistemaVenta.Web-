@@ -13,6 +13,7 @@ import { LoginService } from '../../../../services/login.service';
 import { AuthService } from '../../../../services/auth.service';
 import { lastValueFrom } from 'rxjs';
 import { Router } from '@angular/router';
+import { Inputs } from '../../../../utils/inputs';
 
 @Component({
   selector: 'app-login',
@@ -36,7 +37,7 @@ export class Login {
   private readonly router = inject(Router);
   protected readonly verPassword = signal(false);
   protected readonly form = this.fb.nonNullable.group({
-    user: ['', [Validators.required, Validators.maxLength(20)]],
+    user: ['', [Validators.required, Validators.minLength(5) ,Validators.maxLength(20)]],
     password: ['', [Validators.required, Validators.minLength(8),Validators.maxLength(8),Validators.pattern(REGEX_SOLO_NUMEROS)]],
   });
 
@@ -44,14 +45,14 @@ export class Login {
     return MsgValidators.msgErrorPassword(this.form,'password');
   }
 
-  public errorMessages = {
-    usuario:"El usuario es obligatorio",
+  get userErrorMsg():string{
+    return MsgValidators.msgErrorUser(this.form,'user');
   }
 
-  campoEsValido(){
-    return this.form.invalid && this.form.touched;
+  public validarSoloNumero(e:any){
+    Inputs.validarSoloNumero(e);
   }
-  
+
   onClick = {
     iniciarSesion: async() => {
       if (this.form.invalid) {

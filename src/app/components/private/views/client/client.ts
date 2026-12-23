@@ -36,13 +36,11 @@ export class Client {
   
   private readonly fb = inject(FormBuilder);
   private readonly clientService = inject(ClientService);
-  private readonly documentTypesService = inject(DocumentTypesService);
   private readonly router = inject(Router);
 
   private readonly pageSize = 15;
   private listaRequest: ListRequest = { per_page: this.pageSize, page: 1, search: '' };
   protected readonly clients = signal<ClientListItemReponse[]>([]);
-  protected readonly documentTypesCombo = signal<SelectOption[]>([]);
   protected readonly cargado = signal(false);
 
   protected readonly formSearch = this.fb.nonNullable.group({

@@ -12,28 +12,27 @@
 
       <mat-card-content>
         <form [formGroup]="form" (ngSubmit)="onClick.iniciarSesion()" class="login__form">
-            <app-general-input
-                [fGroup]="form"
-                controlName="user"
-                label="Usuario"
-                placeholder="Ingrese el usuario"
-                [maxLength]="20"
-                autocomplete="username"
-                [errorMessage]="errorMessages.usuario"
-            />
-
-            <app-general-input
-                [fGroup]="form"
-                controlName="password"
-                type="password"
-                [maxLength]="8"
-                label="Contraseña"
-                placeholder="Ingrese la contraseña"
-                autocomplete="current-password"
-                [errorMessage]="passwordErrorMsg"
-            />
-
-            <button mat-flat-button color="primary" type="submit" class="login__boton">Ingresar</button>
+          <app-general-input
+            [fGroup]="form"
+            [maxLength]="20"
+            controlName="user"
+            label="Usuario"
+            placeholder="Ingrese el usuario"
+            autocomplete="username"
+            [errorMessage]="userErrorMsg"
+          />
+          <app-general-input
+            [fGroup]="form"
+            [maxLength]="8"
+            controlName="password"
+            type="password"
+            label="Contraseña"
+            placeholder="Ingrese la contraseña"
+            autocomplete="current-password"
+            [errorMessage]="passwordErrorMsg"
+            (keypress)="validarSoloNumero($event)"
+          />
+          <button mat-flat-button color="primary" type="submit" class="login__boton">Ingresar</button>
         </form>
       </mat-card-content>
     </mat-card>

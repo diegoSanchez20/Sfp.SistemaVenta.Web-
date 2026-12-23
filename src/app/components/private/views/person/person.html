@@ -39,9 +39,10 @@
         </div>
     </div>
     <div id="list-content-crud">
-        @if (persons().length === 0){
+        @if (!cargado()){
+        }@else if(persons().length === 0){
             <p class="sin-datos">No se encontraron datos</p>
-        }@else{
+        } @else{
            <div class="lista">
                 @for (item of persons(); track item.id){
                     <app-section-item-crud>

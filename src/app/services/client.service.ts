@@ -11,6 +11,7 @@ import { ClientUpdateRequest } from "../models/requests/client-update-request";
 import { ClientUpdateResponse } from "../models/responses/client-update-response";
 import { ClientUpdateStatusRequest } from "../models/requests/client-update-status-request";
 import { ClientUpdateStatusResponse } from "../models/responses/client-update-status-response";
+import { ClientWithoutUserListResponse } from "../models/responses/client-without-user-response";
 
 @Injectable({
   providedIn: 'root'
@@ -40,4 +41,7 @@ export class ClientService {
     return this.http.put<ClientUpdateStatusResponse>(`${this.url}/${params.id}/status`, params ,{ observe: 'response'});
   }
 
+  public getAllClientWithoutUser(params: ListRequest):Observable<HttpResponse<ClientWithoutUserListResponse>>{
+    return this.http.post<ClientWithoutUserListResponse>(`${this.url}/list`, params , { observe: 'response'});
+  }
 }

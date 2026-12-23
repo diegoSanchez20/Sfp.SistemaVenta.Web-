@@ -59,6 +59,11 @@ export const PRIVATE_ROUTES: Routes = [
         title: 'Editar Persona',
       },
       {
+        path: 'user',
+        loadComponent: () => import('./components/private/views/user/user').then((m) => m.User),
+        title: 'Usuarios',
+      },
+      {
         path: 'product',
         loadComponent: () => import('./components/private/views/product/product').then((m) => m.Product),
         title: 'Productos',

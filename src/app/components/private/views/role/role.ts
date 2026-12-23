@@ -81,10 +81,6 @@ export class Role {
     };
   }
 
-  campoEsValido(){
-    return this.form.invalid && this.form.touched;
-  }
-
   private async loadData(): Promise<void>{
     try {
       const response = await this.service.getAll();

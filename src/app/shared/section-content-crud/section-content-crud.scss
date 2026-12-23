@@ -35,3 +35,8 @@
     }
   }
 }
+
+// Barra inferior (paginación): ocupa todo el ancho para que el total quede a la izquierda y las páginas a la derecha
+:host ::ng-deep #action-content-crud {
+  flex: 1;
+}

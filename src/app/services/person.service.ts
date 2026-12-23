@@ -11,6 +11,7 @@ import { PersonUpdateRequest } from "../models/requests/person-update-request";
 import { PersonUpdateResponse } from "../models/responses/person-update-response";
 import { PersonUpdateStatusRequest } from "../models/requests/person-update-status-request";
 import { PersonUpdateStatusResponse } from "../models/responses/person-update-status-response";
+import { PersonWithoutUserListResponse } from "../models/responses/person-without-user-response";
 
 @Injectable({
   providedIn: 'root'
@@ -40,4 +41,7 @@ export class PersonService {
     return this.http.put<PersonUpdateStatusResponse>(`${this.url}/${params.id}/status`, params ,{ observe: 'response'});
   }
 
+  public getAllPersonWithoutUser(params: ListRequest):Observable<HttpResponse<PersonWithoutUserListResponse>>{
+    return this.http.post<PersonWithoutUserListResponse>(`${this.url}/list`, params , { observe: 'response'});
+  }
 }

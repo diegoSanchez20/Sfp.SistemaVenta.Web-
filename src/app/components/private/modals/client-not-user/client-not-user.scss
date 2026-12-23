@@ -1,0 +1,9 @@
+// En pantallas angostas la tabla se desplaza en horizontal dentro del modal
+.tabla-contenedor {
+  overflow-x: auto;
+}
+
+.mat-mdc-header-cell,
+.mat-mdc-cell {
+  white-space: nowrap;
+}

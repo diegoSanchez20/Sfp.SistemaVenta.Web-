@@ -13,6 +13,7 @@ import { RoleUpdateStatusResponse } from "../models/responses/role-update-status
 import { RoleUpdateStatusRequest } from "../models/requests/role-update-status-request";
 import { RolePermissionAssignRequest } from "../models/requests/role-permission-assign-request";
 import { RolePermissionAssignResponse } from "../models/responses/role-permission-assign-response";
+import { RoleComboResponse } from "../models/responses/combo-role-response";
 
 @Injectable({
   providedIn: 'root'
@@ -44,6 +45,10 @@ export class RoleService {
 
   public assignRolePermission(params:RolePermissionAssignRequest,role_id:number):Observable<HttpResponse<RolePermissionAssignResponse>>{
     return this.http.put<RolePermissionAssignResponse>(`${this.url}/${role_id}/permissions`, params ,{ observe: 'response'});
+  }
+
+  public comboRole():Observable<HttpResponse<RoleComboResponse>>{
+    return this.http.get<RoleComboResponse>(`${this.url}/combo`,{ observe: 'response'});
   }
 
 }

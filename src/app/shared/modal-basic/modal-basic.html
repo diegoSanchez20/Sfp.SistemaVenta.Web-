@@ -1,0 +1,10 @@
+<div>
+    <div class="modal-basic" [style]="getStylePopup()">
+        <div class="flex justify-content-end">
+            <div (click)="onClickClose!()" class="btn-cerrar-popup">
+                <i class="fas fa-times" style="font-size: 20px;"></i>
+            </div>
+        </div>
+        <ng-content></ng-content>
+    </div>
+</div>

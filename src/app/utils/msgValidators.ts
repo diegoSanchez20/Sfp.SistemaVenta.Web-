@@ -14,6 +14,17 @@ export abstract class MsgValidators{
 
     };
 
+    static msgErrorUser(formControl:FormGroup, control: string) {
+
+        const errors = formControl.get(control)?.errors;
+
+        if(errors?.['required']) return 'El usuario es obligatorio.'
+        else if(errors?.['minlength']) return 'El usuario debe tener 5 dígitos.'
+        else if(errors?.['maxlength']) return 'El usuario debe tener 20 dígitos.'
+        return '';
+
+    };
+
     static msgErrorEmail(formControl:FormGroup, control: string) {
 
         const errors = formControl.get(control)?.errors;

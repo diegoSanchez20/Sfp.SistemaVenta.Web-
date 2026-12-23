@@ -30,6 +30,7 @@ export class GeneralInput {
   readonly errorMessage = input('');
   readonly autocomplete = input('off');
   readonly enter = output<void>();
+  // No declarar outputs "click" ni "input": son eventos nativos que ya llegan al padre y se ejecutarían dos veces
 
   protected readonly verPassword = signal(false);
   protected readonly esPassword = computed(() => this.type() === 'password');
