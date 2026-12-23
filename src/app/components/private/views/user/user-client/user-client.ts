@@ -16,7 +16,6 @@ import { Pagination } from '../../../../../models/pagination';
 import { GeneralButton } from '../../../../../shared/general-button/general-button';
 import { Pagination as PaginationComponent } from '../../../../../shared/pagination/pagination';
 import { BadgeStatus } from '../../../../../shared/badge-status/badge-status';
-import { SectionItemCrud } from '../../../../../shared/section-item-crud/section-item-crud';
 import { MatIconModule } from '@angular/material/icon';
 import { MatDialog } from '@angular/material/dialog';
 import { ClientNotUser } from '../../../modals/client-not-user/client-not-user';
@@ -25,10 +24,12 @@ import { UserCreateRequest } from '../../../../../models/requests/user-create-re
 import { UserUpdateRequest } from '../../../../../models/requests/user-update-request';
 import { UserUpdateStatusRequest } from '../../../../../models/requests/user-update-status-request';
 import Swal from 'sweetalert2';
+import { MatTableModule } from '@angular/material/table';
 
 @Component({
   selector: 'app-user-client',
   imports: [
+    MatTableModule,
     SectionContentCrud,
     SectionFormCrud,
     GeneralInput,
@@ -36,7 +37,6 @@ import Swal from 'sweetalert2';
     GeneralButton,
     PaginationComponent,
     BadgeStatus,
-    SectionItemCrud,
     MatIconModule
   ],
   templateUrl: './user-client.html',
@@ -61,6 +61,8 @@ export class UserClient {
 
   private readonly pageSize = 15;
   private listaRequest: UserListRequest = { tipo: 'cliente', per_page: this.pageSize, page: 1, search: '' };
+  protected readonly displayedColumns = ['numero','cliente', 'rol', 'estado', 'acciones'];
+  protected readonly trackById = (_: number, item: UserListItemReponse) => item.id;
   protected readonly users = signal<UserListItemReponse[]>([]);
   protected readonly cargado = signal(false);
   protected readonly formSearch = this.fb.nonNullable.group({
@@ -105,7 +107,7 @@ export class UserClient {
       const response = await this.service.getComboRole();
 
       if(response.status === 200 && response.body){
-        this.rolesCombo.set(response.body.data);
+        this.rolesCombo.set(response.body.data.filter(r => r.id == 2));
       }
     },
     loadData: async () =>  {
@@ -184,7 +186,21 @@ export class UserClient {
       }
     },
     actualizarEstado: async(item: UserListItemReponse) => {
+      const {id, status, user} = item;
+      
+      let params: UserUpdateStatusRequest = { id, status: !status }
 
+      const response = await this.service.updateStatus(params);
+
+      if(response.status == 200){
+        Swal.fire({
+          icon: 'success',
+          html: `El usuario <strong>${ user }</strong> se ${ status ? 'deshabilitó' : 'habilitó' } correctamente`,
+        });
+        
+        this.onClick.cancelar();
+        this.initData.loadData();
+      }
     },
     cambiarPagina: (pagesActual: number) => {
       this.pagination.update((p) => ({ ...p, pagesActual }));

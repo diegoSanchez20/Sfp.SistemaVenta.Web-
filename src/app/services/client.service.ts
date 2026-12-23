@@ -42,6 +42,6 @@ export class ClientService {
   }
 
   public getAllClientWithoutUser(params: ListRequest):Observable<HttpResponse<ClientWithoutUserListResponse>>{
-    return this.http.post<ClientWithoutUserListResponse>(`${this.url}/list`, params , { observe: 'response'});
+    return this.http.post<ClientWithoutUserListResponse>(`${this.url}/without-user`, params , { observe: 'response'});
   }
 }

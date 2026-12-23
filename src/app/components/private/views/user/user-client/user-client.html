@@ -99,28 +99,37 @@
         } @else if (users().length === 0) {
             <p class="sin-datos">No se encontraron datos</p>
         } @else {
-            <div class="lista">
-                @for (item of users(); track item.id) {
-                    <app-section-item-crud>
-                        <div id="content-item">
-                            <mat-icon class="item__icono">dns</mat-icon>
-                            <div>
-                                <div class="item__nombre">{{ item.user }}</div>
-                                <!-- <div class="item__description">{{ item.slug }}</div> -->
-                                @if (item.status) {
-                                    <app-badge-status nameStatus="Habilitado" />
-                                } @else {
-                                    <app-badge-status nameStatus="Deshabilitado" statusColor="deshabilitado" />
-                                }
-                            </div>
-                        </div>
-                        <div id="action-item">
-                            <app-general-button
-                                icon="fa-solid fa-pen-to-square"
-                                tooltip="Editar"
-                                color="secondary"
-                                (clicked)="onClick.getUser(item.id!)"
-                            />
+            <div class="tabla-contenedor">
+                <table mat-table [dataSource]="users()" [trackBy]="trackById">
+                    <ng-container matColumnDef="numero">
+                        <th class="text-center" mat-header-cell *matHeaderCellDef>Número</th>
+                        <td class="text-center" mat-cell *matCellDef="let item, let i = index">
+                            {{ i + 1 }}
+                        </td>
+                    </ng-container>
+                    <ng-container matColumnDef="cliente">
+                        <th class="text-center" mat-header-cell *matHeaderCellDef>Cliente</th>
+                        <td mat-cell *matCellDef="let item">
+                            {{ item.client_name }}
+                        </td>
+                    </ng-container>
+                    <ng-container matColumnDef="rol">
+                        <th class="text-center" mat-header-cell *matHeaderCellDef>Rol</th>
+                        <td class="text-center" mat-cell *matCellDef="let item">{{ item.role_name }}</td>
+                    </ng-container>
+                    <ng-container matColumnDef="estado">
+                        <th class="text-center" mat-header-cell *matHeaderCellDef>Estado</th>
+                        <td class="text-center" mat-cell *matCellDef="let item">
+                            @if (item.status) {
+                                <app-badge-status nameStatus="Habilitado" />
+                            } @else {
+                                <app-badge-status nameStatus="Deshabilitado" statusColor="deshabilitado" />
+                            }
+                        </td>
+                    </ng-container>
+                    <ng-container matColumnDef="acciones">
+                        <th class="text-center" mat-header-cell *matHeaderCellDef>Acciones</th>
+                        <td class="text-center" mat-cell *matCellDef="let item">
                             @if(item.status){
                                 <app-general-button
                                     icon="fa-solid fa-trash"
@@ -136,9 +145,11 @@
                                     (clicked)="onClick.actualizarEstado(item)"
                                 />
                             }
-                        </div>
-                    </app-section-item-crud>
-                }
+                        </td>
+                    </ng-container>
+                    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+                    <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+                </table>
             </div>
         }
     </div>
