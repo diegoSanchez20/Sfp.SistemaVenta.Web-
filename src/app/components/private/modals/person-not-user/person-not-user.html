@@ -1,1 +1,97 @@
-<p>person-not-user works!</p>
+<app-modal-basic [onClickClose]="onClick.close" width_modal="1000px">
+    <app-section-content-crud class="mt-1">
+        <div id="title-content-crud">
+            {{ data.title }}
+        </div>
+        <div id="description-content-crud">
+            {{ data.subtitle }}
+        </div>
+        <div id="search-content-crud">
+            <div class="grid">
+                <app-general-input
+                    class="mt-3 col-12"
+                    [fGroup]="formSearch"
+                    controlName="name"
+                    label="Nombre"
+                    placeholder="Ingrese el nombre del cliente"
+                    (enter)="onClick.buscar()"
+                />
+            </div>
+            <div class="search-actions">
+                <app-general-button
+                    icon="fa fa-search"
+                    tooltip="Buscar"
+                    (clicked)="onClick.buscar()"
+                />
+                <app-general-button
+                    icon="fa-solid fa-xmark"
+                    tooltip="Cancelar"
+                    color="secondary"
+                    (clicked)="onClick.cancelarBusqueda()"
+                />
+            </div>
+        </div>
+        <div id="list-content-crud">
+            @if (!cargado()){
+
+            } @else if (clients().length === 0) {
+                <p class="sin-datos">No se encontraron datos</p>
+            } @else {
+                <div class="tabla-contenedor">
+                    <table mat-table [dataSource]="clients()" [trackBy]="trackById">
+                        <ng-container matColumnDef="numero">
+                            <th class="text-center" mat-header-cell *matHeaderCellDef>Número</th>
+                            <td class="text-center" mat-cell *matCellDef="let item, let i = index">
+                                {{ i + 1 }}
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="personal">
+                            <th class="text-center" mat-header-cell *matHeaderCellDef>Personal</th>
+                            <td mat-cell *matCellDef="let item">
+                                {{ item.name + ' ' + item.lastname }}
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="documento">
+                            <th class="text-center" mat-header-cell *matHeaderCellDef>Documento</th>
+                            <td class="text-center" mat-cell *matCellDef="let item">{{ item.abbreviation + ': ' + item.document_number }}</td>
+                        </ng-container>
+                        <ng-container matColumnDef="estado">
+                            <th class="text-center" mat-header-cell *matHeaderCellDef>Estado</th>
+                            <td class="text-center" mat-cell *matCellDef="let item">
+                                @if (item.status) {
+                                    <app-badge-status nameStatus="Habilitado" />
+                                } @else {
+                                    <app-badge-status nameStatus="Deshabilitado" statusColor="deshabilitado" />
+                                }
+                            </td>
+                        </ng-container>
+                        <ng-container matColumnDef="acciones">
+                            <th class="text-center" mat-header-cell *matHeaderCellDef>Acciones</th>
+                            <td class="text-center" mat-cell *matCellDef="let item">
+                                <app-general-button
+                                    icon="fa-solid fa-right-to-bracket"
+                                    tooltip="Seleccionar"
+                                    color="black"
+                                    (clicked)="onClick.seleccionarItem(item)"
+                                />
+                            </td>
+                        </ng-container>
+
+                        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+                        <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+                    </table>
+                </div>
+            }
+        </div>
+        <div id="action-content-crud">
+            @if (clients().length > 0) {
+                <app-pagination
+                    [pagesTotal]="pagination().pagesTotal"
+                    [pagesActual]="pagination().pagesActual"
+                    [totalRows]="pagination().totalRows"
+                    (eventChangePage)="pagination().onChangePage($event)"
+                />
+            }
+        </div>
+    </app-section-content-crud>
+</app-modal-basic>

@@ -42,6 +42,6 @@ export class PersonService {
   }
 
   public getAllPersonWithoutUser(params: ListRequest):Observable<HttpResponse<PersonWithoutUserListResponse>>{
-    return this.http.post<PersonWithoutUserListResponse>(`${this.url}/list`, params , { observe: 'response'});
+    return this.http.post<PersonWithoutUserListResponse>(`${this.url}/without-user`, params , { observe: 'response'});
   }
 }

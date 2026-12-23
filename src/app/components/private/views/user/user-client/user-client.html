@@ -130,6 +130,13 @@
                     <ng-container matColumnDef="acciones">
                         <th class="text-center" mat-header-cell *matHeaderCellDef>Acciones</th>
                         <td class="text-center" mat-cell *matCellDef="let item">
+                            <app-general-button
+                                class="mr-2"
+                                icon="fa-solid fa-pen-to-square"
+                                tooltip="Editar"
+                                color="secondary"
+                                (clicked)="onClick.getUser(item.id!)"
+                            />
                             @if(item.status){
                                 <app-general-button
                                     icon="fa-solid fa-trash"

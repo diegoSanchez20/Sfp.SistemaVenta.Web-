@@ -1,8 +1,8 @@
 export interface UserUpdateRequest{
-    id:      string,
-    user:      string,
-    password:  string,
-    role_id:   string,
-    client_id: string,
-    person_id: string,
+    id:         string,
+    user:       string,
+    password:   string,
+    role_id:    number,
+    client_id:  number | null,
+    person_id:  number | null,
 }

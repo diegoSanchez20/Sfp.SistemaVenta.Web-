@@ -146,6 +146,7 @@ export class Permission{
         let params: PermissionUpdateRequest = { id, name, grupo, slug, menu_id}
         
         const response = await this.service.update(params);
+        
         if(response.status == 200){
           Swal.fire({
             icon: 'success',

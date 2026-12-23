@@ -5,6 +5,61 @@
     <div id="description-form-crud">
         Complete la información necesaria para crear o editar el usuario personal
     </div>
+    <div id="content-form-crud">
+        <div class="grid">
+            <app-general-input
+                class="col-12 sm:col-8"
+                [fGroup]="form"
+                controlName="full_name"
+                label="Personal"
+                placeholder="Seleccione el personal"
+                (input)="onClick.goToDialogPersons()"
+                (click)="onClick.goToDialogPersons()"
+                [errorMessage]="errorMessages.person_id"
+            />
+             <app-general-select
+                class="col-12 sm:col-4"
+                [fGroup]="form"
+                controlName="role_id"
+                label="Roles"
+                [options]="rolesCombo()"
+                [errorMessage]="errorMessages.role_id"
+            />
+            <app-general-input
+                class="col-12 sm:col-6"
+                [fGroup]="form"
+                [maxLength]="20"
+                controlName="user"
+                label="Usuario"
+                placeholder="Ingrese el usuario"
+                [errorMessage]="userErrorMsg"
+            />
+            <app-general-input
+                class="col-12 sm:col-6"
+                [fGroup]="form"
+                [maxLength]="8"
+                controlName="password"
+                type="password"
+                label="Contraseña"
+                placeholder="Ingrese la contraseña"
+                autocomplete="current-password"
+                [errorMessage]="passwordErrorMsg"
+            />
+        </div>
+    </div>
+    <div id="action-form-crud">
+        <app-general-button
+            icon="fa-solid fa-floppy-disk"
+            tooltip="Guardar"
+            (clicked)="onClick.guardar()"
+        />
+        <app-general-button
+            icon="fa-solid fa-xmark"
+            tooltip="Cancelar"
+            color="secondary"
+            (clicked)="onClick.cancelar()"
+        />
+    </div>
 </app-section-form-crud>
 <app-section-content-crud>
     <div id="title-content-crud">
@@ -12,5 +67,107 @@
     </div>
     <div id="description-content-crud">
         Aquí encontrará todos los usuarios personales agregados
+    </div>
+    <div id="search-content-crud">
+        <div class="grid">
+            <app-general-input
+                class="col-12"
+                [fGroup]="formSearch"
+                controlName="name"
+                label="Nombre"
+                placeholder="Ingrese el nombre del menú"
+                (enter)="onClick.buscar()"
+            />
+        </div>
+        <div class="search-actions">
+            <app-general-button
+                icon="fa fa-search"
+                tooltip="Buscar"
+                (clicked)="onClick.buscar()"
+            />
+            <app-general-button
+                icon="fa-solid fa-xmark"
+                tooltip="Cancelar"
+                color="secondary"
+                (clicked)="onClick.cancelarBusqueda()"
+            />
+        </div>
+    </div>
+    <div id="list-content-crud">
+        @if (!cargado()){
+
+        } @else if (persons().length === 0) {
+            <p class="sin-datos">No se encontraron datos</p>
+        } @else {
+            <div class="tabla-contenedor">
+                <table mat-table [dataSource]="persons()" [trackBy]="trackById">
+                    <ng-container matColumnDef="numero">
+                        <th class="text-center" mat-header-cell *matHeaderCellDef>Número</th>
+                        <td class="text-center" mat-cell *matCellDef="let item, let i = index">
+                            {{ i + 1 }}
+                        </td>
+                    </ng-container>
+                    <ng-container matColumnDef="personal">
+                        <th class="text-center" mat-header-cell *matHeaderCellDef>Personal</th>
+                        <td mat-cell *matCellDef="let item">
+                            {{ item.person_name }}
+                        </td>
+                    </ng-container>
+                    <ng-container matColumnDef="rol">
+                        <th class="text-center" mat-header-cell *matHeaderCellDef>Rol</th>
+                        <td class="text-center" mat-cell *matCellDef="let item">{{ item.role_name }}</td>
+                    </ng-container>
+                    <ng-container matColumnDef="estado">
+                        <th class="text-center" mat-header-cell *matHeaderCellDef>Estado</th>
+                        <td class="text-center" mat-cell *matCellDef="let item">
+                            @if (item.status) {
+                                <app-badge-status nameStatus="Habilitado" />
+                            } @else {
+                                <app-badge-status nameStatus="Deshabilitado" statusColor="deshabilitado" />
+                            }
+                        </td>
+                    </ng-container>
+                    <ng-container matColumnDef="acciones">
+                        <th class="text-center" mat-header-cell *matHeaderCellDef>Acciones</th>
+                        <td class="text-center" mat-cell *matCellDef="let item">
+                            <app-general-button
+                                class="mr-2"
+                                icon="fa-solid fa-pen-to-square"
+                                tooltip="Editar"
+                                color="secondary"
+                                (clicked)="onClick.getUser(item.id!)"
+                            />
+                            @if(item.status){
+                                <app-general-button
+                                    icon="fa-solid fa-trash"
+                                    tooltip="Deshabilitar"
+                                    color="secondary"
+                                    (clicked)="onClick.actualizarEstado(item)"
+                                />
+                            }@else{
+                                <app-general-button
+                                    icon="fa-solid fa-check"
+                                    tooltip="Habilitar"
+                                    color="secondary"
+                                    (clicked)="onClick.actualizarEstado(item)"
+                                />
+                            }
+                        </td>
+                    </ng-container>
+                    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+                    <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+                </table>
+            </div>
+        }
+    </div>
+    <div id="action-content-crud">
+        @if (persons().length > 0) {
+            <app-pagination
+                [pagesTotal]="pagination().pagesTotal"
+                [pagesActual]="pagination().pagesActual"
+                [totalRows]="pagination().totalRows"
+                (eventChangePage)="pagination().onChangePage($event)"
+            />
+        }
     </div>
 </app-section-content-crud>

@@ -158,8 +158,28 @@ export class UserClient {
         }
 
       }else{
+        // editar
+        let params: UserUpdateRequest = {
+          id,
+          user,
+          password,
+          role_id:Number(role_id), 
+          client_id:Number(client_id), 
+          person_id: null 
+        }
 
+        const response = await this.service.update(params);
+
+        if(response.status == 200){
+          Swal.fire({
+            icon: 'success',
+            html: `El usuario <strong>${ user }</strong> se editó correctamente al cliente <strong>${ full_name }</strong>`,
+          });
+        }
       }
+
+      this.onClick.cancelar();
+      this.initData.loadData();
     },
     cancelar: () => {
       this.form.controls.id.removeValidators(Validators.required);
