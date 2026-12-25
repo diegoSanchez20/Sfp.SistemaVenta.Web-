@@ -1,11 +1,164 @@
-import { Component } from '@angular/core';
+import { DecimalPipe } from '@angular/common';
+import { Component, inject, signal } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { ProductService } from '../../../../../services/product.service';
+import { Router } from '@angular/router';
+import { SectionFormCrud } from '../../../../../shared/section-form-crud/section-form-crud';
+import { GeneralInput } from '../../../../../shared/general-input/general-input';
+import { GeneralTextarea } from '../../../../../shared/general-textarea/general-textarea';
+import { GeneralSelect } from '../../../../../shared/general-select/general-select';
+import { SelectOption } from '../../../../../models/responses/select-option';
+import { GeneralCurrency } from '../../../../../shared/general-currency/general-currency';
+import { GeneralButton } from '../../../../../shared/general-button/general-button';
+import { VariantValidators } from '../../../../../utils/variantValidators';
+import { COIN_ID_SOLES, REGEX_COLOR_HEX, REGEX_ENTERO_POSITIVO } from '../../../../../constants/main_constants';
 
 @Component({
   selector: 'app-product-create-edit',
-  imports: [],
+  imports: [
+    DecimalPipe,
+    SectionFormCrud,
+    GeneralInput,
+    GeneralTextarea,
+    GeneralSelect,
+    GeneralCurrency,
+    GeneralButton
+  ],
   templateUrl: './product-create-edit.html',
   styleUrl: './product-create-edit.scss',
 })
 export class ProductCreateEdit {
 
+  private readonly fb = inject(FormBuilder);
+  private readonly productService = inject(ProductService);
+  private readonly router = inject(Router);
+  protected readonly marcasCombo = signal<SelectOption[]>([]);
+  protected readonly subfamiliasCombo = signal<SelectOption[]>([]);
+  protected readonly tipoProductosCombo = signal<SelectOption[]>([]);
+  protected readonly tipoAfectacionCombo = signal<SelectOption[]>([]);
+  protected readonly unidadesCombo = signal<SelectOption[]>([]);
+
+  // Especificación libre: nombre y valor (ej. "Memoria RAM" - "8 GB")
+  private readonly formSpec = () => this.fb.nonNullable.group({
+    name: ['', [Validators.required, VariantValidators.noRepetido]],
+    value: ['', Validators.required],
+  });
+
+  // Crea el formulario de una variante; cada variante agregada tiene el suyo
+  private readonly formVariant = (unitId = '') => this.fb.nonNullable.group({
+    sku: ['', [Validators.required, VariantValidators.noRepetido]],
+    barcode: ['', VariantValidators.noRepetido],
+    color: [''],
+    color_hex: ['', Validators.pattern(REGEX_COLOR_HEX)],
+    size: [''],
+    unit_id: [unitId, Validators.required],
+    base: ['1', [Validators.required, Validators.pattern(REGEX_ENTERO_POSITIVO)]],
+    cost_price: [null as number | null, Validators.required],
+    price: [null as number | null, [Validators.required, Validators.min(0.01)]],
+    specs: this.fb.array<ReturnType<typeof this.formSpec>>([]),
+  });
+
+  protected readonly form = this.fb.nonNullable.group({
+    id: [''],
+    name: ['', Validators.required],
+    brand_id: ['',Validators.required],
+    subfamilie_id: ['', Validators.required],
+    product_type_id: ['', [ Validators.required]],
+    type_impact_id: ['', [ Validators.required]],
+    coin_id: [COIN_ID_SOLES, [ Validators.required]],
+    unit_id: ['', [ Validators.required]],
+    description: [''],
+    variants: this.fb.array([this.formVariant()]),
+  });
+
+  // Variante desplegada (solo una a la vez); null si todas están cerradas
+  protected readonly varianteAbierta = signal<FormGroup | null>(this.form.controls.variants.at(0));
+
+  protected readonly maxSpecs = 20;
+
+  protected readonly errorMessages = {
+    name:"El nombre es obligatorio",
+    brand_id:"La marca es obligatorio",
+    subfamilie_id:"La subfamilia es obligatorio",
+    product_type_id:"El tipo de producto es obligatorio",
+    type_impact_id:"El tipo de afectación es obligatorio",
+    unit_id:"La unidad es obligatorio",
+  }
+
+  protected readonly errorMessagesVariant = {
+    sku: { required: 'El SKU es obligatorio', repetido: 'Ya se usó en otra variante' },
+    barcode: { repetido: 'Ya se usó en otra variante' },
+    color_hex: { pattern: 'Use el formato #1A2B3C' },
+    unit_id: { required: 'La presentación es obligatoria' },
+    base: { required: 'La cantidad es obligatoria', pattern: 'Ingrese un número entero desde 1' },
+    cost_price: { required: 'El precio de compra es obligatorio' },
+    price: { required: 'El precio de venta es obligatorio', min: 'Debe ser mayor a 0' },
+    name: { required: 'El nombre es obligatorio', repetido: 'Ya existe en esta variante' },
+    value: { required: 'El valor es obligatorio' },
+  }
+
+  // Avisa a la pantalla cuando el formulario cambia, para refrescar las cabeceras de las variantes
+  private readonly cambios = toSignal(this.form.events);
+
+  constructor() {
+    const variants = this.form.controls.variants;
+
+    variants.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {
+      VariantValidators.revisarRepetidos(variants, 'sku');
+      VariantValidators.revisarRepetidos(variants, 'barcode');
+      variants.controls.forEach((variant) => VariantValidators.revisarRepetidos(variant.controls.specs, 'name'));
+    });
+  }
+
+  // Mensajes de los campos de una variante
+  protected errorVariant(variant: FormGroup, campo: keyof typeof this.errorMessagesVariant): string {
+    return VariantValidators.msgError(variant.get(campo), this.errorMessagesVariant[campo]);
+  }
+
+  // Título de la cabecera: "Negro, 256 GB" o "Variante 1" si aún no tiene color ni talla
+  protected tituloVariant(variant: FormGroup, index: number): string {
+    this.cambios();
+    const { color, size } = variant.getRawValue();
+    return [color, size].map((valor: string) => valor.trim()).filter(Boolean).join(', ') || `Variante ${index + 1}`;
+  }
+
+  // Campos con el error ya visible, para avisar en la cabecera aunque la variante esté cerrada
+  protected camposPorCorregir(control: AbstractControl): number {
+    this.cambios();
+    const hijos = (control as FormGroup).controls;
+    if(!hijos) return control.invalid && control.touched ? 1 : 0;
+
+    return Object.values(hijos).reduce((total, hijo) => total + this.camposPorCorregir(hijo), 0);
+  }
+
+  protected readonly onClick = {
+    addVariant: () => {
+      // La nueva variante empieza con la unidad del producto
+      const variant = this.formVariant(this.form.controls.unit_id.value);
+      this.form.controls.variants.push(variant);
+      this.varianteAbierta.set(variant);
+    },
+    removeVariant: (index: number) => {
+      const variants = this.form.controls.variants;
+      if(variants.length === 1) return;
+
+      if(this.varianteAbierta() === variants.at(index)) this.varianteAbierta.set(null);
+      variants.removeAt(index);
+    },
+    toggleVariant: (variant: FormGroup) => {
+      this.varianteAbierta.update((abierta) => abierta === variant ? null : variant);
+    },
+    addSpec: (index: number) => {
+      const specs = this.form.controls.variants.at(index).controls.specs;
+      if(specs.length < this.maxSpecs) specs.push(this.formSpec());
+    },
+    removeSpec: (index: number, specIndex: number) => {
+      this.form.controls.variants.at(index).controls.specs.removeAt(specIndex);
+    },
+    elegirColor: (index: number, event: Event) => {
+      const control = this.form.controls.variants.at(index).controls.color_hex;
+      control.setValue((event.target as HTMLInputElement).value.toUpperCase());
+    }
+  }
 }

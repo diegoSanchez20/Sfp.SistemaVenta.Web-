@@ -33,3 +33,21 @@ body { margin: 0; font-family: "Nunito Sans", sans-serif; }
 .mat-mdc-form-field-subscript-wrapper .mat-mdc-form-field-error {
   font-size: 15px;
 }
+
+.title-crud {
+  font-weight: 600 !important;
+  font-size: 1.75rem !important;
+  color: rgb(17 24 39) !important;
+}
+
+.subtitle-crud{
+  font-weight: 600 !important;
+  font-size: 16px !important;
+  color: rgb(17 24 39) !important;
+}
+
+.description {
+  margin-top: 0.5rem;
+  font-size: 1rem;
+  color: rgb(75 85 99);
+}

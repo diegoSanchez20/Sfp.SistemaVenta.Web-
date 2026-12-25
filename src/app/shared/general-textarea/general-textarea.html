@@ -1,0 +1,19 @@
+<mat-form-field appearance="outline">
+  <mat-label>{{ label() }}</mat-label>
+  <textarea
+    matInput
+    [id]="controlName()"
+    [formControl]="control()"
+    [placeholder]="placeholder()"
+    [rows]="rows()"
+    [attr.maxlength]="maxLength()"
+  ></textarea>
+
+  @if (maxLength()) {
+    <mat-hint align="end">{{ cantidad() }} / {{ maxLength() }}</mat-hint>
+  }
+
+  @if (mostrarError()) {
+    <mat-error>{{ errorMessage() }}</mat-error>
+  }
+</mat-form-field>

@@ -1,0 +1,119 @@
+.variant {
+  border: 1px solid #c4c4c4;
+  border-radius: 4px;
+}
+
+.variant-error {
+  border-color: #f44336;
+}
+
+.variant-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem;
+}
+
+// Toda la cabecera abre o cierra la variante
+.variant-toggle {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 48px;
+  padding: 0 0.5rem;
+  border: 0;
+  background: none;
+  color: rgb(17 24 39);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+// Muestra del color; rayado cuando aún no se eligió un tono
+.variant-color {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border: 1px solid #c4c4c4;
+  border-radius: 50%;
+  background: repeating-linear-gradient(45deg, #fff 0 4px, #ddd 4px 8px);
+}
+
+.variant-title {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+
+  strong,
+  small {
+    display: block;
+  }
+
+  small {
+    color: rgb(75 85 99);
+    font-size: 14px;
+  }
+
+  .variant-message-error {
+    color: #f44336;
+  }
+}
+
+.variant-body {
+  margin: 0;
+  padding: 0 0.5rem 0.5rem;
+  border-top: 1px solid #e0e0e0;
+}
+
+.variant-subtitle {
+  font-weight: 600;
+  color: rgb(17 24 39);
+}
+
+.variant-note {
+  color: rgb(75 85 99);
+}
+
+.variant-hex {
+  display: flex;
+  gap: 0.5rem;
+
+  app-general-input {
+    flex: 1;
+    min-width: 0;
+  }
+
+  input[type='color'] {
+    flex: none;
+    width: 56px;
+    height: 56px;
+    padding: 4px;
+    border: 1px solid #c4c4c4;
+    border-radius: 4px;
+    background: #fff;
+    cursor: pointer;
+  }
+}
+
+.variant-spec {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto;
+  gap: 0.5rem;
+
+  app-general-button {
+    margin-top: 8px;
+  }
+}
+
+// En celular el nombre va arriba, y el valor con su botón abajo
+@media (max-width: 575px) {
+  .variant-spec {
+    grid-template-columns: minmax(0, 1fr) auto;
+
+    app-general-input:first-child {
+      grid-column: 1 / -1;
+    }
+  }
+}

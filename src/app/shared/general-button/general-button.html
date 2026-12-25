@@ -11,6 +11,13 @@
     [disabled]="disabled()"
     (click)="clicked.emit()"
   >
+    @if (icon() !== '') {
+      @if (esFontAwesome()) {
+        <i class="icono-texto" [class]="icon()" aria-hidden="true"></i>
+      } @else {
+        <mat-icon>{{ icon() }}</mat-icon>
+      }
+    }
     {{ text() }}
   </button>
 }@else{
@@ -26,7 +33,7 @@
     @if (esFontAwesome()) {
       <i [class]="icon()" aria-hidden="true"></i>
     } @else {
-      <mat-icon>{{ icon() }}</mat-icon>
+      <mat-icon>{{ icon() || 'save' }}</mat-icon>
     }
 
   </button>

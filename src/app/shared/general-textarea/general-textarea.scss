@@ -1,0 +1,14 @@
+:host {
+  display: block;
+}
+
+mat-form-field {
+  width: 100%;
+}
+
+// Se puede estirar hacia abajo, pero solo hasta unas 10 líneas; con más texto aparece el scroll
+textarea {
+  resize: vertical;
+  min-height: 48px;
+  max-height: 240px;
+}

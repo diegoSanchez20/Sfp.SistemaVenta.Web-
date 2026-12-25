@@ -12,7 +12,8 @@ import { MatIconModule } from '@angular/material/icon';
 })
 export class GeneralButton {
   readonly text = input('');
-  readonly icon = input('save');
+  // Con texto se muestran los dos juntos; sin texto ni icono se usa "save"
+  readonly icon = input('');
   readonly type = input<'button' | 'submit'>('button');
   readonly tooltip = input('Guardar');
   readonly disabled = input(false);

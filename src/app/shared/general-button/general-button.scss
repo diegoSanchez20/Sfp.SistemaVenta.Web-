@@ -2,6 +2,11 @@
   display: inline-block;
 }
 
+// Separación entre el icono de Font Awesome y el texto
+.icono-texto {
+  margin-right: 8px;
+}
+
 // Material agrega al botón la clase "mat-" + el valor de color (color="black" -> .mat-black)
 
 // Cada color se define para los dos tipos de botón del componente:

@@ -1,0 +1,20 @@
+<mat-form-field appearance="outline">
+  <mat-label>{{ label() }}</mat-label>
+  <input
+    matInput
+    currencyMask
+    type="text"
+    inputmode="decimal"
+    autocomplete="off"
+    [id]="controlName()"
+    [formControl]="control()"
+    [options]="options"
+    [placeholder]="placeholder()"
+    [attr.maxlength]="maxLength"
+    (paste)="pegar($event)"
+  />
+
+  @if (mostrarError()) {
+    <mat-error>{{ errorMessage() }}</mat-error>
+  }
+</mat-form-field>

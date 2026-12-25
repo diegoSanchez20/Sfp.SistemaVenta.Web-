@@ -1,1 +1,265 @@
-<p>product-create-edit works!</p>
+<app-section-form-crud>
+    <div id="title-form-crud">
+        Crear o Editar Producto
+    </div>
+    <div id="description-form-crud">
+        Complete la información necesaria para crear o editar el producto
+    </div>
+    <div id="content-form-crud">
+        <div class="grid">
+            <div class="subtitle-crud col-12">
+                Datos generales
+            </div>
+            <app-general-input
+                class="col-12"
+                [fGroup]="form"
+                controlName="name"
+                label="Nombre"
+                placeholder="Ej. Galaxy A56 5G"
+                [errorMessage]="errorMessages.name"
+            />
+            <app-general-textarea
+                class="col-12"
+                [fGroup]="form"
+                [maxLength]="1000"
+                controlName="description"
+                label="Descripción"
+                placeholder="Características principales del producto (opcional)"
+            />
+        </div>
+    </div>
+    <div id="content-form-crud">
+        <div class="grid">
+            <div class="subtitle-crud col-12">
+                Clasificación y venta
+            </div>
+            <app-general-select
+                class="col-12 sm:col-4"
+                [fGroup]="form"
+                controlName="brand_id"
+                label="Marca"
+                [options]="marcasCombo()"
+                [errorMessage]="errorMessages.brand_id"
+            />
+            <app-general-select
+                class="col-12 sm:col-4"
+                [fGroup]="form"
+                controlName="subfamilie_id"
+                label="Subfamilia"
+                [options]="subfamiliasCombo()"
+                [errorMessage]="errorMessages.subfamilie_id"
+            />
+            <app-general-select
+                class="col-12 sm:col-4"
+                [fGroup]="form"
+                controlName="product_type_id"
+                label="Tipo de Producto"
+                [options]="tipoProductosCombo()"
+                [errorMessage]="errorMessages.product_type_id"
+            />
+            <app-general-select
+                class="col-12 sm:col-4"
+                [fGroup]="form"
+                controlName="type_impact_id"
+                label="Tipo de afectación"
+                [options]="tipoAfectacionCombo()"
+                [errorMessage]="errorMessages.type_impact_id"
+            />
+            <app-general-select
+                class="col-12 sm:col-4"
+                [fGroup]="form"
+                controlName="unit_id"
+                label="Unidad"
+                [options]="unidadesCombo()"
+                [errorMessage]="errorMessages.unit_id"
+            />
+        </div>
+    </div>
+    <div id="content-form-crud">
+        <div class="grid">
+            <div class="subtitle-crud col-12">
+                Variantes
+            </div>
+            <div class="col-12 flex justify-content-between align-items-center">
+                <div class="description">
+                    Una por cada color, talla, capacidad o presentación que venda
+                </div>
+                <app-general-button
+                    icon="fa fa-add"
+                    text="Agregar variante"
+                    tooltip="Agregar variante"
+                    color="black"
+                    (clicked)="onClick.addVariant()"
+                />
+            </div>
+            @for (variant of form.controls.variants.controls; track variant; let i = $index) {
+                @let abierta = varianteAbierta() === variant;
+                @let porCorregir = camposPorCorregir(variant);
+                <!-- Ruta del campo dentro de form (ej. "variants.0.sku"): también da un id distinto a cada campo -->
+                @let ruta = 'variants.' + i + '.';
+                <div class="col-12">
+                    <div class="variant" [class.variant-error]="porCorregir > 0">
+                        <div class="variant-header">
+                            <button
+                                type="button"
+                                class="variant-toggle"
+                                [attr.aria-expanded]="abierta"
+                                (click)="onClick.toggleVariant(variant)"
+                            >
+                                <span class="variant-color" [style.background]="variant.controls.color_hex.valid ? variant.controls.color_hex.value : ''"></span>
+                                <span class="variant-title">
+                                    <strong>{{ tituloVariant(variant, i) }}</strong>
+                                    @if (porCorregir > 0) {
+                                        <small class="variant-message-error">{{ porCorregir }} {{ porCorregir === 1 ? 'campo' : 'campos' }} por corregir</small>
+                                    } @else {
+                                        <small>{{ variant.controls.sku.value || 'Sin SKU' }}</small>
+                                    }
+                                </span>
+                                @if (variant.controls.price.value !== null) {
+                                    <strong>S/ {{ variant.controls.price.value | number:'1.2-2' }}</strong>
+                                }
+                                <i class="fa-solid" [class.fa-chevron-up]="abierta" [class.fa-chevron-down]="!abierta" aria-hidden="true"></i>
+                            </button>
+                            @if (form.controls.variants.length > 1) {
+                                <app-general-button
+                                    icon="fa-solid fa-trash"
+                                    tooltip="Quitar variante"
+                                    color="secondary"
+                                    (clicked)="onClick.removeVariant(i)"
+                                />
+                            }
+                        </div>
+                        @if (abierta) {
+                            <div class="variant-body grid">
+                                <div class="variant-subtitle col-12">Identificación</div>
+                                <app-general-input
+                                    class="col-12 sm:col-6 lg:col-4"
+                                    [fGroup]="form"
+                                    [controlName]="ruta + 'sku'"
+                                    label="SKU"
+                                    placeholder="Ej. SAM-A56-256-NEG"
+                                    [maxLength]="50"
+                                    [errorMessage]="errorVariant(variant, 'sku')"
+                                />
+                                <app-general-input
+                                    class="col-12 sm:col-6 lg:col-4"
+                                    [fGroup]="form"
+                                    [controlName]="ruta + 'barcode'"
+                                    label="Código de barras"
+                                    placeholder="Opcional"
+                                    [maxLength]="20"
+                                    [errorMessage]="errorVariant(variant, 'barcode')"
+                                />
+                                <app-general-input
+                                    class="col-12 sm:col-6 lg:col-4"
+                                    [fGroup]="form"
+                                    [controlName]="ruta + 'size'"
+                                    label="Talla o capacidad"
+                                    placeholder="Ej. 256 GB, M, 42"
+                                    [maxLength]="50"
+                                />
+                                <app-general-input
+                                    class="col-12 sm:col-6 lg:col-4"
+                                    [fGroup]="form"
+                                    [controlName]="ruta + 'color'"
+                                    label="Color"
+                                    placeholder="Ej. Negro"
+                                    [maxLength]="50"
+                                />
+                                <div class="col-12 sm:col-6 lg:col-4 variant-hex">
+                                    <app-general-input
+                                        [fGroup]="form"
+                                        [controlName]="ruta + 'color_hex'"
+                                        label="Tono del color"
+                                        placeholder="#1A2B3C"
+                                        [maxLength]="7"
+                                        [errorMessage]="errorVariant(variant, 'color_hex')"
+                                    />
+                                    <input
+                                        type="color"
+                                        title="Elegir el tono"
+                                        aria-label="Elegir el tono del color"
+                                        [value]="variant.controls.color_hex.valid && variant.controls.color_hex.value ? variant.controls.color_hex.value : '#9e9e9e'"
+                                        (input)="onClick.elegirColor(i, $event)"
+                                    />
+                                </div>
+                                <div class="variant-subtitle col-12">Precios y presentación</div>
+                                <app-general-currency
+                                    class="col-12 sm:col-6 lg:col-3"
+                                    [fGroup]="form"
+                                    [controlName]="ruta + 'cost_price'"
+                                    label="Precio de compra"
+                                    [errorMessage]="errorVariant(variant, 'cost_price')"
+                                />
+                                <app-general-currency
+                                    class="col-12 sm:col-6 lg:col-3"
+                                    [fGroup]="form"
+                                    [controlName]="ruta + 'price'"
+                                    label="Precio de venta"
+                                    [errorMessage]="errorVariant(variant, 'price')"
+                                />
+                                <app-general-select
+                                    class="col-12 sm:col-6 lg:col-3"
+                                    [fGroup]="form"
+                                    [controlName]="ruta + 'unit_id'"
+                                    label="Presentación"
+                                    [options]="unidadesCombo()"
+                                    [errorMessage]="errorVariant(variant, 'unit_id')"
+                                />
+                                <app-general-input
+                                    class="col-12 sm:col-6 lg:col-3"
+                                    [fGroup]="form"
+                                    [controlName]="ruta + 'base'"
+                                    label="Unidades por presentación"
+                                    placeholder="1"
+                                    [maxLength]="9"
+                                    [errorMessage]="errorVariant(variant, 'base')"
+                                />
+                                <div class="variant-subtitle col-12">Especificaciones</div>
+                                @if (variant.controls.specs.length === 0) {
+                                    <div class="col-12 variant-note">Opcional. Por ejemplo: Memoria RAM, 8 GB.</div>
+                                }
+                                @for (spec of variant.controls.specs.controls; track spec; let j = $index) {
+                                    <div class="col-12 variant-spec">
+                                        <app-general-input
+                                            [fGroup]="form"
+                                            [controlName]="ruta + 'specs.' + j + '.name'"
+                                            label="Nombre"
+                                            placeholder="Ej. Memoria RAM"
+                                            [maxLength]="50"
+                                            [errorMessage]="errorVariant(spec, 'name')"
+                                        />
+                                        <app-general-input
+                                            [fGroup]="form"
+                                            [controlName]="ruta + 'specs.' + j + '.value'"
+                                            label="Valor"
+                                            placeholder="Ej. 8 GB"
+                                            [maxLength]="100"
+                                            [errorMessage]="errorVariant(spec, 'value')"
+                                        />
+                                        <app-general-button
+                                            icon="fa-solid fa-xmark"
+                                            tooltip="Quitar especificación"
+                                            color="secondary"
+                                            (clicked)="onClick.removeSpec(i, j)"
+                                        />
+                                    </div>
+                                }
+                                <div class="col-12">
+                                    <app-general-button
+                                        icon="fa fa-add"
+                                        text="Agregar especificación"
+                                        tooltip="Agregar especificación"
+                                        color="secondary"
+                                        [disabled]="variant.controls.specs.length >= maxSpecs"
+                                        (clicked)="onClick.addSpec(i)"
+                                    />
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</app-section-form-crud>
