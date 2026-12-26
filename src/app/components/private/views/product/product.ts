@@ -178,11 +178,11 @@ export class Product {
     actualizarEstado: (item: ProductListItemReponse) => {
 
     },
-    getProduct: (id: number) => {
-      
+    irEditar: (id: number) => {
+      this.router.navigate(['/private/product-edit', id]);
     },
     irImagenes: (id: number) => {
-      
+      this.router.navigate(['/private/product-edit', id]);
     }
   }
 

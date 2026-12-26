@@ -98,7 +98,6 @@ export class ClientCreateEdit {
       }
     },
     setFormData: (data:any) => {
-      console.log('data', data);
       this.form.controls.id.addValidators(Validators.required);
       this.form.controls.id.updateValueAndValidity();
       this.form.patchValue({

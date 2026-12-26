@@ -3,12 +3,13 @@ import { Component, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ProductService } from '../../../../../services/product.service';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { SectionFormCrud } from '../../../../../shared/section-form-crud/section-form-crud';
 import { GeneralInput } from '../../../../../shared/general-input/general-input';
 import { GeneralTextarea } from '../../../../../shared/general-textarea/general-textarea';
 import { GeneralSelect } from '../../../../../shared/general-select/general-select';
 import { SelectOption } from '../../../../../models/responses/select-option';
+import { VariantsGetItemReponse } from '../../../../../models/responses/product-get-response';
 import { GeneralCurrency } from '../../../../../shared/general-currency/general-currency';
 import { GeneralButton } from '../../../../../shared/general-button/general-button';
 import { VariantValidators } from '../../../../../utils/variantValidators';
@@ -41,6 +42,7 @@ import Swal from 'sweetalert2';
 export class ProductCreateEdit {
 
   private readonly fb = inject(FormBuilder);
+  private readonly activatedRoute = inject(ActivatedRoute);
   private readonly productService = inject(ProductService);
   private readonly brandService = inject(BrandService);
   private readonly lineService = inject(LineService);
@@ -66,6 +68,7 @@ export class ProductCreateEdit {
 
   // Crea el formulario de una variante; cada variante agregada tiene el suyo
   private readonly formVariant = (unitId = '') => this.fb.nonNullable.group({
+    id: [''], // vacío si la variante aún no está registrada
     sku: ['', [Validators.required, VariantValidators.noRepetido]],
     barcode: ['', VariantValidators.noRepetido],
     color: [''],
@@ -135,12 +138,15 @@ export class ProductCreateEdit {
   }
 
   async ngOnInit(): Promise<void> {
+    const id = this.activatedRoute.snapshot.paramMap.get('id');
     await Promise.all([
       void this.initData.setBrandsCombo(),
       void this.initData.setProductTypesCombo(),
       void this.initData.setTypeImpactsCombo(),
       void this.initData.setUnitsCombo(),
       void this.initData.setLinesCombo(),
+      void this.initData.setLinesCombo(),
+      ...(id ? [this.initData.setFormData(Number(id))] : []),
     ]);
     
   }
@@ -167,6 +173,67 @@ export class ProductCreateEdit {
   }
 
   protected readonly initData = {
+    setFormData: async(id:number) => {
+      console.log(id)
+      const response = await this.service.getId(id);
+      if(response.status == 200 && response.body){
+        
+        let data = response.body.data;
+        this.form.controls.id.addValidators(Validators.required);
+        this.form.controls.id.updateValueAndValidity();
+        this.form.patchValue({
+          id: String(data.id),
+          name: data.name,
+          description: data.description,
+          brand_id: String(data.brand_id),
+          line_id: String(data.line_id),
+          product_type_id: String(data.product_type_id),
+          type_impact_id: String(data.type_impact_id),
+          coin_id: String(data.coin_id),
+          unit_id: String(data.unit_id),
+        })
+
+        this.initData.setVariants(data.variants);
+
+        // Cada combo depende del anterior y limpia los siguientes: se cargan y se eligen en orden
+        await this.initData.setFamiliesCombo();
+        this.form.controls.familie_id.setValue(String(data.familie_id));
+        await this.initData.setSubfamiliesCombo();
+        this.form.controls.subfamilie_id.setValue(String(data.subfamilie_id));
+      }
+    },
+    setVariants: (data: VariantsGetItemReponse[]) => {
+      const variants = this.form.controls.variants;
+      // Las deshabilitadas son las que se quitaron antes: no se muestran
+      const activas = data.filter((item) => item.status);
+      if(activas.length === 0) return;
+
+      variants.clear();
+      activas.forEach((item) => {
+        const variant = this.formVariant();
+
+        // De objeto a filas nombre/valor: { "Memoria RAM": "8 GB" }
+        const specs = Object.entries(item.specs ?? {}).map(([name, value]) => ({ name, value: String(value) }));
+        specs.forEach(() => variant.controls.specs.push(this.formSpec()));
+
+        variant.patchValue({
+          id: String(item.id),
+          sku: item.sku,
+          barcode: item.barcode ?? '',
+          color: item.color ?? '',
+          color_hex: item.color_hex ?? '',
+          size: item.size ?? '',
+          unit_id: String(item.unit_id),
+          base: String(item.base),
+          cost_price: item.cost_price,
+          price: item.price,
+          specs,
+        });
+        variants.push(variant);
+      });
+
+      this.varianteAbierta.set(variants.at(0));
+    },
     setBrandsCombo: async () => {
       const response = await this.service.getComboBrand();
 
@@ -317,8 +384,8 @@ export class ProductCreateEdit {
       // Filas propias, para que editar las especificaciones de la copia no cambie las de la original
       original.specs.forEach(() => variant.controls.specs.push(this.formSpec()));
 
-      // El SKU y el código de barras son únicos: la copia empieza sin ellos
-      variant.patchValue({ ...original, sku: '', barcode: '' });
+      // El id, el SKU y el código de barras son únicos: la copia empieza sin ellos
+      variant.patchValue({ ...original, id: '', sku: '', barcode: '' });
 
       variants.insert(index + 1, variant);
       this.varianteAbierta.set(variant);
@@ -348,6 +415,7 @@ export class ProductCreateEdit {
 
   private readonly service = {
     create: (params: ProductCreateRequest) => lastValueFrom(this.productService.create(params)),
+    getId: (id: number) => lastValueFrom(this.productService.getId(id)),
     getComboBrand: () => lastValueFrom(this.brandService.comboBrands()),
     getComboProductType: () => lastValueFrom(this.productTypeService.comboProductTypes()),
     getComboSubfamilie: (id:number) => lastValueFrom(this.subfamilieService.comboSubfamilies(id)),

@@ -6,8 +6,11 @@ export interface ProductGetResponse {
 export interface ProductGetItemResponse {
     id:              number;
     name:            string;
+    description:     string;
     slug:            string;
     brand_id:        number;
+    line_id:         number;
+    familie_id:      number;
     subfamilie_id:   number;
     product_type_id: number;
     type_impact_id:  number;
