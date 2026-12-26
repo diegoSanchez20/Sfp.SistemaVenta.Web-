@@ -7,6 +7,8 @@ import { ProductCreateResponse } from "../models/responses/product-create-respon
 import { ProductListResponse } from "../models/responses/product-list-response";
 import { ProductGetResponse } from "../models/responses/product-get-response";
 import { ProductListRequest } from "../models/requests/product-list-request";
+import { ProductUpdateRequest } from "../models/requests/product-update-request";
+import { ProductUpdateResponse } from "../models/responses/product-update-response";
 
 @Injectable({
   providedIn: 'root'
@@ -28,9 +30,9 @@ export class ProductService {
     return this.http.post<ProductCreateResponse>(`${this.url}`, params ,{ observe: 'response'});
   }
 
-//   public update(params: ClientUpdateRequest):Observable<HttpResponse<ClientUpdateResponse>>{
-//     return this.http.put<ClientUpdateResponse>(`${this.url}/${params.id}`, params ,{ observe: 'response'});
-//   }
+  public update(params: ProductUpdateRequest):Observable<HttpResponse<ProductUpdateResponse>>{
+    return this.http.put<ProductUpdateResponse>(`${this.url}/${params.id}`, params ,{ observe: 'response'});
+  }
 
 //   public updateStatus(params:ClientUpdateStatusRequest):Observable<HttpResponse<ClientUpdateStatusResponse>>{
 //     return this.http.put<ClientUpdateStatusResponse>(`${this.url}/${params.id}/status`, params ,{ observe: 'response'});

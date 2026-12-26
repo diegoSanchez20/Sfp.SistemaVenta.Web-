@@ -24,6 +24,7 @@ import { LineService } from '../../../../../services/line.service';
 import { FamilieService } from '../../../../../services/familie.service';
 import { ProductCreateRequest } from '../../../../../models/requests/product-create-request';
 import Swal from 'sweetalert2';
+import { ProductUpdateRequest } from '../../../../../models/requests/product-update-request';
 
 @Component({
   selector: 'app-product-create-edit',
@@ -364,7 +365,40 @@ export class ProductCreateEdit {
 
       }else{
         // editar
+        let params: ProductUpdateRequest = {
+          id,
+          name,
+          brand_id: Number(brand_id),
+          subfamilie_id: Number(subfamilie_id),
+          product_type_id: Number(product_type_id),
+          type_impact_id: Number(type_impact_id),
+          coin_id: Number(coin_id),
+          unit_id: Number(unit_id),
+          description,
+          variants: variants.map((variant) => ({
+            id: Number(variant.id) || null,
+            sku: variant.sku,
+            barcode: variant.barcode || null,
+            color: variant.color,
+            color_hex: variant.color_hex,
+            size: variant.size,
+            unit_id: Number(variant.unit_id),
+            base: Number(variant.base),
+            cost_price: Number(variant.cost_price),
+            price: Number(variant.price),
+            // De filas nombre/valor a objeto: { "Memoria RAM": "8 GB" }
+            specs: Object.fromEntries(variant.specs.map((spec) => [spec.name.trim(), spec.value])),
+          }))
+        }
 
+        const response = await this.service.update(params);
+        if(response.status == 200){
+          Swal.fire({
+            icon:'success',
+            html: `El producto <strong>${ params.name }</strong> se editó correctamente`,
+          })
+          this.onClick.cancelar();
+        }
       }
     },
     cancelar: () => {
@@ -415,6 +449,7 @@ export class ProductCreateEdit {
 
   private readonly service = {
     create: (params: ProductCreateRequest) => lastValueFrom(this.productService.create(params)),
+    update: (params: ProductUpdateRequest) => lastValueFrom(this.productService.update(params)),
     getId: (id: number) => lastValueFrom(this.productService.getId(id)),
     getComboBrand: () => lastValueFrom(this.brandService.comboBrands()),
     getComboProductType: () => lastValueFrom(this.productTypeService.comboProductTypes()),
