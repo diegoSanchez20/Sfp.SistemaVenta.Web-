@@ -45,8 +45,8 @@ export class ProductCreateEdit {
   private readonly brandService = inject(BrandService);
   private readonly lineService = inject(LineService);
   private readonly familieService = inject(FamilieService);
-  private readonly productTypeService = inject(ProductTypeService);
   private readonly subfamilieService = inject(SubfamilieService);
+  private readonly productTypeService = inject(ProductTypeService);
   private readonly typeImpactService = inject(TypeImpactService);
   private readonly unitService = inject(UnitService);
   private readonly router = inject(Router);

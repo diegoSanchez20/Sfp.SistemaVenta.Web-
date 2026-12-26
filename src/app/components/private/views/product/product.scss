@@ -1,0 +1,98 @@
+// Nombre del producto y, debajo, su marca y subfamilia
+.celda-producto {
+  padding-top: 8px;
+  padding-bottom: 8px;
+
+  strong,
+  span {
+    display: block;
+    line-height: 1.4;
+  }
+
+  strong {
+    font-weight: 700;
+  }
+
+  span {
+    color: rgb(75 85 99);
+  }
+}
+
+.boton-variantes {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: #3f51b5;
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background-color: rgb(63 81 181 / 8%);
+  }
+
+  &:disabled {
+    color: rgb(75 85 99);
+    cursor: default;
+  }
+}
+
+.texto-secundario {
+  color: rgb(75 85 99);
+  font-size: 13px;
+}
+
+.tabla-contenedor {
+  overflow-x: auto;
+}
+
+.fila-oculta {
+  display: none;
+}
+
+.celda-detalle {
+  padding: 0 16px 0 48px;
+  background-color: #fafafa;
+}
+
+.lista-variantes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1.2fr) minmax(0, 1.4fr) 120px;
+    gap: 12px;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid #e5e5e5;
+
+    &:last-child {
+      border-bottom: 0;
+    }
+  }
+}
+
+// Sin color registrado queda el rayado de fondo
+.muestra-color {
+  width: 20px;
+  height: 20px;
+  box-sizing: border-box;
+  border: 1px solid #cfcfcf;
+  border-radius: 50%;
+  background: repeating-linear-gradient(45deg, #fff 0 3px, #ddd 3px 6px);
+}
+
+.precio-variante {
+  text-align: right;
+  white-space: nowrap;
+  font-weight: 600;
+  font-size: 14px;
+}

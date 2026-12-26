@@ -53,6 +53,7 @@
                 [fGroup]="form"
                 controlName="phone"
                 label="Celular"
+                [maxLength]="9"
                 placeholder="Ingrese el número de celular"
                 [errorMessage]="phoneErrorMsg"
                 (keypress)="validarSoloNumero($event)"

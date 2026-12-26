@@ -5,3 +5,8 @@
 mat-form-field {
   width: 100%;
 }
+
+// Título de cada grupo en negrita, para distinguirlo de sus opciones
+mat-optgroup {
+  --mat-optgroup-label-text-weight: 700;
+}

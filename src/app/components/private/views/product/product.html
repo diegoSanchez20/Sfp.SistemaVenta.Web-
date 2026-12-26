@@ -12,4 +12,178 @@
             (clicked)="onClick.irAgregar()"
         />
     </div>
+    <div id="search-content-crud">
+        <div class="grid">
+            <app-general-input
+                class="col-12 sm:col-3"
+                [fGroup]="formSearch"
+                controlName="name"
+                label="Nombre, Sku o Código de barras"
+                placeholder="Ingrese el nombre, sku o código de barras"
+                (enter)="onClick.buscar()"
+            />
+            <app-general-select
+                class="col-12 sm:col-3"
+                [fGroup]="formSearch"
+                controlName="brand_id"
+                label="Marca"
+                [options]="brandsCombo()"
+            />
+            <app-general-select
+                class="col-12 sm:col-3"
+                [fGroup]="formSearch"
+                controlName="subfamilie_id"
+                label="Subfamilia"
+                emptyLabel="Todas"
+                [groups]="subfamiliesCombo()"
+            />
+            <app-general-select
+                class="col-12 sm:col-3"
+                [fGroup]="formSearch"
+                controlName="status"
+                label="Estado"
+                [options]="estadosCombo()"
+            />
+        </div>
+        <div class="search-actions">
+            <app-general-button
+                icon="fa fa-search"
+                tooltip="Buscar"
+                (clicked)="onClick.buscar()"
+            />
+            <app-general-button
+                icon="fa-solid fa-xmark"
+                tooltip="Cancelar"
+                color="secondary"
+                (clicked)="onClick.cancelarBusqueda()"
+            />
+        </div>
+    </div>
+    <div id="list-content-crud">
+        @if (!cargado()) {
+            <!-- Cargando: el loader global ya se muestra; no se pinta nada todavía -->
+        } @else if (products().length === 0) {
+            <p class="sin-datos">No se encontraron datos</p>
+        } @else {
+            <div class="tabla-contenedor">
+                <table mat-table multiTemplateDataRows [dataSource]="products()" [trackBy]="trackById">
+                    
+                    <ng-container matColumnDef="producto">
+                        <th class="text-center" mat-header-cell *matHeaderCellDef>Producto</th>
+                        <td class="celda-producto" mat-cell *matCellDef="let item">
+                            <strong>{{ item.name }}</strong>
+                            <span>{{ item.brand_name }}, {{ item.subfamilie_name }}</span>
+                        </td>
+                    </ng-container>
+                    <ng-container matColumnDef="variantes">
+                        <th class="text-center" mat-header-cell *matHeaderCellDef>Variantes</th>
+                        <td class="text-center" mat-cell *matCellDef="let item">
+                            <button
+                                type="button"
+                                class="boton-variantes"
+                                [disabled]="item.variants.length === 0"
+                                [attr.aria-expanded]="expandedId() === item.id"
+                                (click)="onClick.desplegarVariantes(item.id)"
+                            >
+                                {{ item.variants.length }} {{ item.variants.length === 1 ? 'variante' : 'variantes' }}
+                                @if (item.variants.length > 0) {
+                                    <i
+                                        class="fa-solid"
+                                        [class]="expandedId() === item.id ? 'fa-chevron-up' : 'fa-chevron-down'"
+                                        aria-hidden="true"
+                                    ></i>
+                                }
+                            </button>
+                        </td>
+                    </ng-container>
+                    <ng-container matColumnDef="precio_venta">
+                        <th class="text-center" mat-header-cell *matHeaderCellDef>Precio de venta</th>
+                        <td class="text-center" mat-cell *matCellDef="let item">
+                            @let precio = precioVenta(item);
+                            @if (precio) {
+                                @if (precio.desde) {
+                                    <span class="texto-secundario">Desde</span>
+                                }
+                                S/ {{ precio.monto | number:'1.2-2' }}
+                            } @else {
+                                -
+                            }
+                        </td>
+                    </ng-container>
+                    <ng-container matColumnDef="publicado">
+                        <th class="text-center" mat-header-cell *matHeaderCellDef>Publicado</th>
+                        <td class="text-center" mat-cell *matCellDef="let item"> {{ item.is_published ? 'Si' : 'No' }} </td>
+                    </ng-container>
+                    <ng-container matColumnDef="estado">
+                        <th class="text-center" mat-header-cell *matHeaderCellDef>Estado</th>
+                        <td class="text-center" mat-cell *matCellDef="let item">
+                            @if (item.status) {
+                                <app-badge-status nameStatus="Habilitado" />
+                            } @else {
+                                <app-badge-status nameStatus="Deshabilitado" statusColor="deshabilitado" />
+                            }
+                        </td>
+                    </ng-container>
+                    <ng-container matColumnDef="acciones">
+                        <th class="text-center" mat-header-cell *matHeaderCellDef>Acciones</th>
+                        <td class="text-center" mat-cell *matCellDef="let item">
+                            <app-general-button
+                                class="mr-2"
+                                icon="fa-solid fa-image"
+                                tooltip="Imágenes"
+                                color="secondary"
+                                (clicked)="onClick.irImagenes(item.id!)"
+                            />
+                            <app-general-button
+                                class="mr-2"
+                                icon="fa-solid fa-pen-to-square"
+                                tooltip="Editar"
+                                color="secondary"
+                                (clicked)="onClick.getProduct(item.id!)"
+                            />
+                            @if(item.status){
+                                <app-general-button
+                                    icon="fa-solid fa-trash"
+                                    tooltip="Deshabilitar"
+                                    color="secondary"
+                                    (clicked)="onClick.actualizarEstado(item)"
+                                />
+                            }@else{
+                                <app-general-button
+                                    icon="fa-solid fa-check"
+                                    tooltip="Habilitar"
+                                    color="secondary"
+                                    (clicked)="onClick.actualizarEstado(item)"
+                                />
+                            }
+                        </td>
+                    </ng-container>
+                    <!-- Fila que se despliega debajo de cada producto con sus variantes -->
+                    <ng-container matColumnDef="detalle_variantes">
+                        <td class="celda-detalle" mat-cell *matCellDef="let item" [attr.colspan]="displayedColumns.length">
+                            @if (expandedId() === item.id) {
+                                <ul class="lista-variantes">
+                                    @for (variant of item.variants; track variant.id) {
+                                        <li>
+                                            <span class="muestra-color" [style.background]="variant.color_hex"></span>
+                                            <span>{{ nombreVariante(variant) }}</span>
+                                            <span class="texto-secundario">{{ variant.sku }}</span>
+                                            <span class="precio-variante">S/ {{ variant.price | number:'1.2-2' }}</span>
+                                        </li>
+                                    }
+                                </ul>
+                            }
+                        </td>
+                    </ng-container>
+                    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+                    <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+                    <tr
+                        mat-row
+                        *matRowDef="let row; columns: ['detalle_variantes']"
+                        [class.fila-oculta]="expandedId() !== row.id"
+                    ></tr>
+                </table>
+            </div>
+        }
+    </div>
 </app-section-content-crud>

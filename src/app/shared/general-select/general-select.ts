@@ -4,6 +4,7 @@ import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 import { startWith, switchMap } from 'rxjs';
+import { SelectGroup } from '../../models/responses/select-group';
 import { SelectOption } from '../../models/responses/select-option';
 
 @Component({
@@ -19,6 +20,8 @@ export class GeneralSelect {
   readonly label = input('');
   readonly errorMessage = input('');
   readonly options = input<SelectOption[]>([]);
+  // Opciones agrupadas bajo un título (ej. subfamilias por familia); se usa en lugar de options
+  readonly groups = input<SelectGroup[]>([]);
   // Si se indica, el select suma una primera opción vacía con este texto (ej. "Sin menú"); al elegirla el valor queda en "" (texto vacío)
   readonly emptyLabel = input('');
   readonly changed = output<void>();
