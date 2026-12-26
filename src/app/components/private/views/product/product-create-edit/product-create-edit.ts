@@ -13,6 +13,14 @@ import { GeneralCurrency } from '../../../../../shared/general-currency/general-
 import { GeneralButton } from '../../../../../shared/general-button/general-button';
 import { VariantValidators } from '../../../../../utils/variantValidators';
 import { COIN_ID_SOLES, REGEX_COLOR_HEX, REGEX_ENTERO_POSITIVO } from '../../../../../constants/main_constants';
+import { lastValueFrom } from 'rxjs';
+import { BrandService } from '../../../../../services/brand.service';
+import { ProductTypeService } from '../../../../../services/product-type.service';
+import { SubfamilieService } from '../../../../../services/subfamilie.service';
+import { TypeImpactService } from '../../../../../services/type-impact.service';
+import { UnitService } from '../../../../../services/unit.service';
+import { LineService } from '../../../../../services/line.service';
+import { FamilieService } from '../../../../../services/familie.service';
 
 @Component({
   selector: 'app-product-create-edit',
@@ -32,12 +40,21 @@ export class ProductCreateEdit {
 
   private readonly fb = inject(FormBuilder);
   private readonly productService = inject(ProductService);
+  private readonly brandService = inject(BrandService);
+  private readonly lineService = inject(LineService);
+  private readonly familieService = inject(FamilieService);
+  private readonly productTypeService = inject(ProductTypeService);
+  private readonly subfamilieService = inject(SubfamilieService);
+  private readonly typeImpactService = inject(TypeImpactService);
+  private readonly unitService = inject(UnitService);
   private readonly router = inject(Router);
-  protected readonly marcasCombo = signal<SelectOption[]>([]);
-  protected readonly subfamiliasCombo = signal<SelectOption[]>([]);
-  protected readonly tipoProductosCombo = signal<SelectOption[]>([]);
-  protected readonly tipoAfectacionCombo = signal<SelectOption[]>([]);
-  protected readonly unidadesCombo = signal<SelectOption[]>([]);
+  protected readonly brandsCombo = signal<SelectOption[]>([]);
+  protected readonly linesCombo = signal<SelectOption[]>([]);
+  protected readonly familiesCombo = signal<SelectOption[]>([]);
+  protected readonly subfamiliesCombo = signal<SelectOption[]>([]);
+  protected readonly productTypesCombo = signal<SelectOption[]>([]);
+  protected readonly typeImpactsCombo = signal<SelectOption[]>([]);
+  protected readonly unitsCombo = signal<SelectOption[]>([]);
 
   // Especificación libre: nombre y valor (ej. "Memoria RAM" - "8 GB")
   private readonly formSpec = () => this.fb.nonNullable.group({
@@ -63,6 +80,8 @@ export class ProductCreateEdit {
     id: [''],
     name: ['', Validators.required],
     brand_id: ['',Validators.required],
+    line_id: ['', Validators.required],
+    familie_id: ['', Validators.required],
     subfamilie_id: ['', Validators.required],
     product_type_id: ['', [ Validators.required]],
     type_impact_id: ['', [ Validators.required]],
@@ -80,6 +99,8 @@ export class ProductCreateEdit {
   protected readonly errorMessages = {
     name:"El nombre es obligatorio",
     brand_id:"La marca es obligatorio",
+    line_id:"La línea es obligatorio",
+    familie_id:"La familia es obligatorio",
     subfamilie_id:"La subfamilia es obligatorio",
     product_type_id:"El tipo de producto es obligatorio",
     type_impact_id:"El tipo de afectación es obligatorio",
@@ -111,6 +132,17 @@ export class ProductCreateEdit {
     });
   }
 
+  async ngOnInit(): Promise<void> {
+    await Promise.all([
+      void this.initData.setBrandsCombo(),
+      void this.initData.setProductTypesCombo(),
+      void this.initData.setTypeImpactsCombo(),
+      void this.initData.setUnitsCombo(),
+      void this.initData.setLinesCombo(),
+    ]);
+    
+  }
+
   // Mensajes de los campos de una variante
   protected errorVariant(variant: FormGroup, campo: keyof typeof this.errorMessagesVariant): string {
     return VariantValidators.msgError(variant.get(campo), this.errorMessagesVariant[campo]);
@@ -130,6 +162,80 @@ export class ProductCreateEdit {
     if(!hijos) return control.invalid && control.touched ? 1 : 0;
 
     return Object.values(hijos).reduce((total, hijo) => total + this.camposPorCorregir(hijo), 0);
+  }
+
+  protected readonly initData = {
+    setBrandsCombo: async () => {
+      const response = await this.service.getComboBrand();
+
+      if(response.status === 200 && response.body){
+        this.brandsCombo.set(response.body.data);
+      }
+    },
+    setSubfamiliesCombo: async () => {
+      // Al cambiar de familia, la subfamilia elegida ya no corresponde
+      this.form.controls.subfamilie_id.reset();
+      this.subfamiliesCombo.set([]);
+
+      const familieId = Number(this.form.controls.familie_id.value);
+      if(!familieId) return;
+
+      const response = await this.service.getComboSubfamilie(familieId);
+
+      // Se ignora la respuesta si mientras tanto se eligió otra familia
+      if(familieId !== Number(this.form.controls.familie_id.value)) return;
+
+      if(response.status === 200 && response.body){
+        this.subfamiliesCombo.set(response.body.data);
+      }
+    },
+    setFamiliesCombo: async () => {
+      // Al cambiar de línea, la familia y la subfamilia elegidas ya no corresponden
+      this.form.controls.familie_id.reset();
+      this.form.controls.subfamilie_id.reset();
+      this.familiesCombo.set([]);
+      this.subfamiliesCombo.set([]);
+
+      const lineId = Number(this.form.controls.line_id.value);
+      if(!lineId) return;
+
+      const response = await this.service.getComboFamilie(lineId);
+
+      // Se ignora la respuesta si mientras tanto se eligió otra línea
+      if(lineId !== Number(this.form.controls.line_id.value)) return;
+
+      if(response.status === 200 && response.body){
+        this.familiesCombo.set(response.body.data);
+      }
+    },
+    setLinesCombo: async () => {
+      const response = await this.service.getComboLine();
+
+      if(response.status === 200 && response.body){
+        this.linesCombo.set(response.body.data);
+      }
+    },
+    setProductTypesCombo: async () => {
+      const response = await this.service.getComboProductType();
+
+      if(response.status === 200 && response.body){
+        this.productTypesCombo.set(response.body.data);
+      }
+    },
+    setTypeImpactsCombo: async () => {
+      const response = await this.service.getComboTypeImpact();
+
+      if(response.status === 200 && response.body){
+        this.typeImpactsCombo.set(response.body.data);
+      }
+    },
+    setUnitsCombo: async () => {
+      const response = await this.service.getComboUnit();
+
+      if(response.status === 200 && response.body){
+        this.unitsCombo.set(response.body.data);
+      }
+    },
   }
 
   protected readonly onClick = {
@@ -161,4 +267,14 @@ export class ProductCreateEdit {
       control.setValue((event.target as HTMLInputElement).value.toUpperCase());
     }
   }
+
+  private readonly service = {
+    getComboBrand: () => lastValueFrom(this.brandService.comboBrands()),
+    getComboProductType: () => lastValueFrom(this.productTypeService.comboProductTypes()),
+    getComboSubfamilie: (id:number) => lastValueFrom(this.subfamilieService.comboSubfamilies(id)),
+    getComboFamilie: (id:number) => lastValueFrom(this.familieService.comboFamilies(id)),
+    getComboLine: () => lastValueFrom(this.lineService.comboLines()),
+    getComboTypeImpact: () => lastValueFrom(this.typeImpactService.comboTypeImpacts()),
+    getComboUnit: () => lastValueFrom(this.unitService.comboUnits()),
+  };
 }

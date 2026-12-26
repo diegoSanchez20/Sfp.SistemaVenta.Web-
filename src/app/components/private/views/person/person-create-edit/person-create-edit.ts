@@ -5,7 +5,7 @@ import { GeneralSelect } from '../../../../../shared/general-select/general-sele
 import { GeneralButton } from '../../../../../shared/general-button/general-button';
 import { FormBuilder, Validators } from '@angular/forms';
 import { PersonService } from '../../../../../services/person.service';
-import { DocumentTypesService } from '../../../../../services/document-types.service';
+import { DocumentTypeService } from '../../../../../services/document-type.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { SelectOption } from '../../../../../models/responses/select-option';
 import { REGEX_EMAIL } from '../../../../../constants/main_constants';
@@ -31,7 +31,7 @@ export class PersonCreateEdit {
 
   private readonly fb = inject(FormBuilder);
   private readonly personService = inject(PersonService);
-  private readonly documentTypesService = inject(DocumentTypesService);
+  private readonly documentTypeService = inject(DocumentTypeService);
   private readonly router = inject(Router);
   private readonly activatedRoute = inject(ActivatedRoute);
   protected readonly tipoDocumentosCombo = signal<SelectOption[]>([]);
@@ -156,7 +156,7 @@ export class PersonCreateEdit {
 
 
   private readonly service = {
-    getComboTipoDocumento: () => lastValueFrom(this.documentTypesService.comboDocumentTypes()),
+    getComboTipoDocumento: () => lastValueFrom(this.documentTypeService.comboDocumentTypes()),
     create: (params: PersonCreateRequest) => lastValueFrom(this.personService.create(params)),
     update: (params: PersonUpdateRequest) => lastValueFrom(this.personService.update(params)),
     getId: (id: number) => lastValueFrom(this.personService.getId(id)),

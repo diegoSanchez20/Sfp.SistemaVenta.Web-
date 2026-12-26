@@ -4,7 +4,7 @@ import { GeneralInput } from '../../../../shared/general-input/general-input';
 import { GeneralButton } from '../../../../shared/general-button/general-button';
 import { FormBuilder, Validators } from '@angular/forms';
 import { ClientService } from '../../../../services/client.service';
-import { DocumentTypesService } from '../../../../services/document-types.service';
+import { DocumentTypeService } from '../../../../services/document-type.service';
 import { ListRequest } from '../../../../models/requests/list-request';
 import { ClientListItemReponse } from '../../../../models/responses/client-list-response';
 import { SelectOption } from '../../../../models/responses/select-option';

@@ -38,15 +38,33 @@
                 [fGroup]="form"
                 controlName="brand_id"
                 label="Marca"
-                [options]="marcasCombo()"
+                [options]="brandsCombo()"
                 [errorMessage]="errorMessages.brand_id"
+            />
+            <app-general-select
+                class="col-12 sm:col-4"
+                [fGroup]="form"
+                controlName="line_id"
+                label="Línea"
+                [options]="linesCombo()"
+                [errorMessage]="errorMessages.line_id"
+                (changed)="initData.setFamiliesCombo()"
+            />
+            <app-general-select
+                class="col-12 sm:col-4"
+                [fGroup]="form"
+                controlName="familie_id"
+                label="Familia"
+                [options]="familiesCombo()"
+                [errorMessage]="errorMessages.familie_id"
+                (changed)="initData.setSubfamiliesCombo()"
             />
             <app-general-select
                 class="col-12 sm:col-4"
                 [fGroup]="form"
                 controlName="subfamilie_id"
                 label="Subfamilia"
-                [options]="subfamiliasCombo()"
+                [options]="subfamiliesCombo()"
                 [errorMessage]="errorMessages.subfamilie_id"
             />
             <app-general-select
@@ -54,7 +72,7 @@
                 [fGroup]="form"
                 controlName="product_type_id"
                 label="Tipo de Producto"
-                [options]="tipoProductosCombo()"
+                [options]="productTypesCombo()"
                 [errorMessage]="errorMessages.product_type_id"
             />
             <app-general-select
@@ -62,7 +80,7 @@
                 [fGroup]="form"
                 controlName="type_impact_id"
                 label="Tipo de afectación"
-                [options]="tipoAfectacionCombo()"
+                [options]="typeImpactsCombo()"
                 [errorMessage]="errorMessages.type_impact_id"
             />
             <app-general-select
@@ -70,7 +88,7 @@
                 [fGroup]="form"
                 controlName="unit_id"
                 label="Unidad"
-                [options]="unidadesCombo()"
+                [options]="unitsCombo()"
                 [errorMessage]="errorMessages.unit_id"
             />
         </div>
@@ -203,7 +221,7 @@
                                     [fGroup]="form"
                                     [controlName]="ruta + 'unit_id'"
                                     label="Presentación"
-                                    [options]="unidadesCombo()"
+                                    [options]="unitsCombo()"
                                     [errorMessage]="errorVariant(variant, 'unit_id')"
                                 />
                                 <app-general-input

@@ -8,7 +8,7 @@ import { Pagination as PaginationComponent } from '../../../../shared/pagination
 import { BadgeStatus } from '../../../../shared/badge-status/badge-status';
 import { FormBuilder } from '@angular/forms';
 import { PersonService } from '../../../../services/person.service';
-import { DocumentTypesService } from '../../../../services/document-types.service';
+import { DocumentTypeService } from '../../../../services/document-type.service';
 import { Router } from '@angular/router';
 import { ListRequest } from '../../../../models/requests/list-request';
 import { PersonListItemReponse } from '../../../../models/responses/person-list-response';
@@ -36,7 +36,7 @@ export class Person {
 
   private readonly fb = inject(FormBuilder);
   private readonly personService = inject(PersonService);
-  private readonly documentTypesService = inject(DocumentTypesService);
+  private readonly documentTypesService = inject(DocumentTypeService);
   private readonly router = inject(Router);
 
   private readonly pageSize = 15;

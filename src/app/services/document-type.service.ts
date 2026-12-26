@@ -7,7 +7,7 @@ import { DocumentTypeComboResponse } from "../models/responses/combo-document-ty
 @Injectable({
   providedIn: 'root'
 })
-export class DocumentTypesService {
+export class DocumentTypeService {
 
   private url = `${environment.baseUrl}/document-types`
   private readonly http = inject(HttpClient);  

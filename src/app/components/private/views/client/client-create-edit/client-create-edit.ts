@@ -1,7 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 import { ClientService } from '../../../../../services/client.service';
-import { DocumentTypesService } from '../../../../../services/document-types.service';
+import { DocumentTypeService } from '../../../../../services/document-type.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { SectionFormCrud } from '../../../../../shared/section-form-crud/section-form-crud';
 import { GeneralInput } from '../../../../../shared/general-input/general-input';
@@ -32,7 +32,7 @@ export class ClientCreateEdit {
 
   private readonly fb = inject(FormBuilder);
   private readonly clientService = inject(ClientService);
-  private readonly documentTypesService = inject(DocumentTypesService);
+  private readonly documentTypeService = inject(DocumentTypeService);
   private readonly router = inject(Router);
   private readonly activatedRoute = inject(ActivatedRoute);
   protected readonly tipoDocumentosCombo = signal<SelectOption[]>([]);
@@ -201,7 +201,7 @@ export class ClientCreateEdit {
 
 
   private readonly service = {
-    getComboTipoDocumento: () => lastValueFrom(this.documentTypesService.comboDocumentTypes()),
+    getComboTipoDocumento: () => lastValueFrom(this.documentTypeService.comboDocumentTypes()),
     create: (params: ClientCreateRequest) => lastValueFrom(this.clientService.create(params)),
     update: (params: ClientUpdateRequest) => lastValueFrom(this.clientService.update(params)),
     getId: (id: number) => lastValueFrom(this.clientService.getId(id)),
