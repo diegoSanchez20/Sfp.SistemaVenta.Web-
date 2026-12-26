@@ -107,6 +107,18 @@
   }
 }
 
+// En celular los botones de la cabecera van debajo del título
+@media (max-width: 575px) {
+  .variant-header {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .variant-toggle {
+    flex-basis: 100%;
+  }
+}
+
 // En celular el nombre va arriba, y el valor con su botón abajo
 @media (max-width: 575px) {
   .variant-spec {

@@ -18,18 +18,11 @@ export interface VariantCreateRequest{
     size:       string,
     unit_id:    number,
     base:       number,
-    cost_price: string,
-    price:      string,
+    cost_price: number,
+    price:      number,
     specs:      SpecsCreateRequest
 }
 
 
-export interface SpecsCreateRequest{
-    modelo:         string,
-    pantalla:       string,
-    procesador:     string,
-    ram:            string,
-    almacenamiento: string,
-    camara:         string,
-    bateria:        string,
-}
+// Especificaciones libres: nombre y valor (ej. "Memoria RAM": "8 GB")
+export type SpecsCreateRequest = Record<string, string>;

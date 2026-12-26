@@ -21,6 +21,8 @@ import { TypeImpactService } from '../../../../../services/type-impact.service';
 import { UnitService } from '../../../../../services/unit.service';
 import { LineService } from '../../../../../services/line.service';
 import { FamilieService } from '../../../../../services/familie.service';
+import { ProductCreateRequest } from '../../../../../models/requests/product-create-request';
+import Swal from 'sweetalert2';
 
 @Component({
   selector: 'app-product-create-edit',
@@ -239,10 +241,86 @@ export class ProductCreateEdit {
   }
 
   protected readonly onClick = {
+    guardar: async() => {
+      if(this.form.invalid){
+        this.form.markAllAsTouched();
+        return;
+      }
+
+      const { 
+        id,
+        name,
+        brand_id,
+        subfamilie_id,
+        product_type_id,
+        type_impact_id,
+        coin_id,
+        unit_id,
+        description,
+        variants,
+      } = this.form.getRawValue();
+
+      if(id == ''){
+        // registrar
+        let params: ProductCreateRequest = {
+          name,
+          brand_id: Number(brand_id),
+          subfamilie_id: Number(subfamilie_id),
+          product_type_id: Number(product_type_id),
+          type_impact_id: Number(type_impact_id),
+          coin_id: Number(coin_id),
+          unit_id: Number(unit_id),
+          description,
+          variants: variants.map((variant) => ({
+            sku: variant.sku,
+            barcode: variant.barcode || null,
+            color: variant.color,
+            color_hex: variant.color_hex,
+            size: variant.size,
+            unit_id: Number(variant.unit_id),
+            base: Number(variant.base),
+            cost_price: Number(variant.cost_price),
+            price: Number(variant.price),
+            // De filas nombre/valor a objeto: { "Memoria RAM": "8 GB" }
+            specs: Object.fromEntries(variant.specs.map((spec) => [spec.name.trim(), spec.value])),
+          }))
+        }
+
+        const response = await this.service.create(params);
+        if(response.status == 201){
+          Swal.fire({
+            icon:'success',
+            html: `El producto <strong>${ params.name }</strong> se creó correctamente`,
+          })
+          this.onClick.cancelar();
+        }
+
+      }else{
+        // editar
+
+      }
+    },
+    cancelar: () => {
+      this.router.navigate(['/private/product']);
+    },
     addVariant: () => {
       // La nueva variante empieza con la unidad del producto
       const variant = this.formVariant(this.form.controls.unit_id.value);
       this.form.controls.variants.push(variant);
+      this.varianteAbierta.set(variant);
+    },
+    duplicateVariant: (index: number) => {
+      const variants = this.form.controls.variants;
+      const original = variants.at(index).getRawValue();
+      const variant = this.formVariant();
+
+      // Filas propias, para que editar las especificaciones de la copia no cambie las de la original
+      original.specs.forEach(() => variant.controls.specs.push(this.formSpec()));
+
+      // El SKU y el código de barras son únicos: la copia empieza sin ellos
+      variant.patchValue({ ...original, sku: '', barcode: '' });
+
+      variants.insert(index + 1, variant);
       this.varianteAbierta.set(variant);
     },
     removeVariant: (index: number) => {
@@ -269,6 +347,7 @@ export class ProductCreateEdit {
   }
 
   private readonly service = {
+    create: (params: ProductCreateRequest) => lastValueFrom(this.productService.create(params)),
     getComboBrand: () => lastValueFrom(this.brandService.comboBrands()),
     getComboProductType: () => lastValueFrom(this.productTypeService.comboProductTypes()),
     getComboSubfamilie: (id:number) => lastValueFrom(this.subfamilieService.comboSubfamilies(id)),
